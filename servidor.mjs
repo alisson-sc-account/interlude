@@ -18,18 +18,43 @@ const agora = () => performance.now();
 const cortar = (v, n) => String(v ?? '').normalize('NFKC').replace(/[\p{C}<>&"'`]/gu, '').replace(/\s+/g, ' ').trim().slice(0, n);
 const numero = (v, a, b, padrao = 0) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : padrao);
 
+/**
+ * O jogo é um HTML único de 50 MB com imagens, sons e carros dentro do código. No computador abre bem; no iPhone esse texto todo
+ * ocupava a memória e a página era fechada, principalmente aberta pelo ícone da tela de início. Aqui cada arquivo embutido sai do
+ * texto e ganha um endereço próprio, /a/<marca>. A página fica pequena e o navegador guarda cada peça para sempre.
+ */
+const FINAL = { 'image/webp': '.webp', 'image/png': '.png', 'image/jpeg': '.jpg', 'font/woff2': '.woff2', 'audio/mpeg': '.mp3' };
+export function separar(html) {
+  const arquivos = new Map(), partes = []; let de = 0, i = 0;
+  while ((i = html.indexOf(';base64,', i)) >= 0) {
+    const cabeca = /data:([\w.+-]+\/[\w.+-]+)$/.exec(html.slice(Math.max(0, i - 60), i)), ini = i + 8; let fim = ini;
+    for (let c; (c = html.charCodeAt(fim)), (c >= 47 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 43 || c === 61; ) fim++;
+    i = fim; if (!cabeca || fim - ini < 2000) continue;
+    const corpo = Buffer.from(html.slice(ini, fim), 'base64'), tipo = cabeca[1], nome = '/a/' + createHash('sha1').update(corpo).digest('hex').slice(0, 20) + (FINAL[tipo] ?? '.bin');
+    arquivos.set(nome, { tipo, corpo }); partes.push(html.slice(de, ini - 8 - cabeca[0].length), nome); de = fim;
+  }
+  partes.push(html.slice(de)); return { pagina: partes.join(''), arquivos };
+}
+/** Ícone e jeito de abrir como aplicativo. Só existe no site: aberto do disco, o navegador recusa estes endereços. */
+const FICHA = JSON.stringify({ id: '/', name: 'Interlude', short_name: 'Interlude', description: 'Corrida em mundo aberto', lang: 'pt-BR', start_url: '/', scope: '/', display: 'standalone', display_override: ['fullscreen', 'standalone'], orientation: 'landscape', background_color: '#12181b', theme_color: '#12181b',
+  icons: [{ src: '/icones/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icones/icone-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icones/icone-mascara-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] });
+const NA_PAGINA = '<link rel="manifest" href="/interlude.webmanifest">\n<link rel="apple-touch-icon" sizes="180x180" href="/icones/icone-180.png">\n';
+const ICONES = ['icone-32.png', 'icone-180.png', 'icone-192.png', 'icone-512.png', 'icone-mascara-512.png'];
+
 /** Comprime uma vez só, fora do caminho de quem está jogando. */
 const comprimir = (dados, fabrica) => new Promise((ok, erro) => { const p = [], z = fabrica(); z.on('data', (c) => p.push(c)); z.on('end', () => ok(Buffer.concat(p))); z.on('error', erro); z.end(dados); });
 
 export async function iniciarServidor({ porta = 8080, casa = '0.0.0.0', arquivo = fileURLToPath(new URL('./interlude.html', import.meta.url)), avisar = console.log, voltaMs = VOLTA_MS } = {}) {
   /* ------------------------------------------------ o jogo */
-  let cru = null, marca = ''; const pronto = {};
-  try { cru = await readFile(arquivo); marca = createHash('sha1').update(cru).digest('hex').slice(0, 20); } catch { avisar('Não achei o arquivo do jogo ao lado do servidor.'); }
+  let cru = null, pagina = null, marca = ''; const pronto = {}, soltos = new Map();
+  try { cru = await readFile(arquivo); const s = separar(cru.toString('utf8')); pagina = Buffer.from(s.pagina.replace('<title>', () => NA_PAGINA + '<title>')); for (const [n, a] of s.arquivos) soltos.set(n, a); marca = createHash('sha1').update(pagina).digest('hex').slice(0, 20); } catch { avisar('Não achei o arquivo do jogo ao lado do servidor.'); }
+  for (const n of ICONES) try { soltos.set('/icones/' + n, { tipo: 'image/png', corpo: await readFile(new URL('./icones/' + n, import.meta.url)), dias: 1 }); } catch { /* sem ícone, o jogo abre igual */ }
+  soltos.set('/interlude.webmanifest', { tipo: 'application/manifest+json', corpo: Buffer.from(FICHA), dias: 1 });
   const preparo = cru ? (async () => {
     const t0 = agora(), k = zlib.constants;
-    pronto.br = await comprimir(cru, () => zlib.createBrotliCompress({ params: { [k.BROTLI_PARAM_QUALITY]: 5, [k.BROTLI_PARAM_LGWIN]: 22, [k.BROTLI_PARAM_SIZE_HINT]: cru.length } }));
-    pronto.gzip = await comprimir(cru, () => zlib.createGzip({ level: 6 }));
-    const mb = (b) => (b.length / 1048576).toFixed(1); avisar(`Jogo pronto: ${mb(cru)} MB no disco, ${mb(pronto.br)} MB na rede, em ${((agora() - t0) / 1000).toFixed(1)} s`);
+    pronto.br = await comprimir(pagina, () => zlib.createBrotliCompress({ params: { [k.BROTLI_PARAM_QUALITY]: 5, [k.BROTLI_PARAM_LGWIN]: 22, [k.BROTLI_PARAM_SIZE_HINT]: pagina.length } }));
+    pronto.gzip = await comprimir(pagina, () => zlib.createGzip({ level: 6 }));
+    const mb = (b) => (b.length / 1048576).toFixed(1); avisar(`Jogo pronto: ${mb(cru)} MB no disco, página de ${mb(pronto.br)} MB na rede e ${soltos.size} arquivos soltos, em ${((agora() - t0) / 1000).toFixed(1)} s`);
   })().catch((e) => avisar('Sem compressão: ' + e.message)) : Promise.resolve();
 
   const servidor = http.createServer((q, r) => {
@@ -37,10 +62,13 @@ export async function iniciarServidor({ porta = 8080, casa = '0.0.0.0', arquivo 
     if (q.method !== 'GET' && q.method !== 'HEAD') return texto(405, 'Só leitura');
     const caminho = (q.url || '/').split('?')[0];
     if (caminho === '/saude') return texto(200, 'ok');
-    if (caminho === '/favicon.ico') { r.writeHead(204, { 'Cache-Control': 'max-age=86400' }); return r.end(); }
+    if (caminho === '/favicon.ico' && !soltos.has('/icones/icone-32.png')) { r.writeHead(204, { 'Cache-Control': 'max-age=86400' }); return r.end(); }
+    const solto = soltos.get(caminho === '/favicon.ico' ? '/icones/icone-32.png' : caminho);
+    if (solto) { r.writeHead(200, { 'Content-Type': solto.tipo, 'Content-Length': solto.corpo.length, 'Cache-Control': solto.dias ? `public, max-age=${solto.dias * 86400}` : 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' }); return r.end(q.method === 'HEAD' ? undefined : solto.corpo); }
     if (caminho !== '/' && caminho !== '/index.html' && caminho !== '/interlude.html') return texto(404, 'Não tem nada aqui. O jogo está em /');
     if (!cru) return texto(503, 'O arquivo do jogo não está no servidor.');
-    const aceita = String(q.headers['accept-encoding'] || ''), jeito = /\bbr\b/.test(aceita) && pronto.br ? 'br' : /\bgzip\b/.test(aceita) && pronto.gzip ? 'gzip' : '', corpo = jeito ? pronto[jeito] : cru;
+    if (caminho === '/interlude.html') { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': cru.length, 'Cache-Control': 'no-cache' }); return r.end(q.method === 'HEAD' ? undefined : cru); }   // o arquivo único, para guardar no computador
+    const aceita = String(q.headers['accept-encoding'] || ''), jeito = /\bbr\b/.test(aceita) && pronto.br ? 'br' : /\bgzip\b/.test(aceita) && pronto.gzip ? 'gzip' : '', corpo = jeito ? pronto[jeito] : pagina;
     // no-cache = o navegador guarda o jogo e só pergunta se mudou; sem mudança a resposta é um 304 de poucos bytes.
     const cabeca = { ETag: `"${marca}${jeito && '-' + jeito}"`, 'Cache-Control': 'public, no-cache', Vary: 'Accept-Encoding', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
     if (String(q.headers['if-none-match'] || '').includes(marca)) { r.writeHead(304, cabeca); return r.end(); }
