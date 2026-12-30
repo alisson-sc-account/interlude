@@ -12931,7 +12931,7 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
      * @param {Raycaster} raycaster - The raycaster.
      * @param {Array<Object>} intersects - The target array that holds the intersection points.
      */
-    raycast(raycaster, intersects) {
+    raycast(raycaster, intersects2) {
       const geometry = this.geometry;
       const material = this.material;
       const matrixWorld = this.matrixWorld;
@@ -12949,9 +12949,9 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
       if (geometry.boundingBox !== null) {
         if (_ray$3.intersectsBox(geometry.boundingBox) === false) return;
       }
-      this._computeIntersections(raycaster, intersects, _ray$3);
+      this._computeIntersections(raycaster, intersects2, _ray$3);
     }
-    _computeIntersections(raycaster, intersects, rayLocalSpace) {
+    _computeIntersections(raycaster, intersects2, rayLocalSpace) {
       let intersection;
       const geometry = this.geometry;
       const material = this.material;
@@ -12977,7 +12977,7 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
               if (intersection) {
                 intersection.faceIndex = Math.floor(j / 3);
                 intersection.face.materialIndex = group.materialIndex;
-                intersects.push(intersection);
+                intersects2.push(intersection);
               }
             }
           }
@@ -12991,7 +12991,7 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
             intersection = checkGeometryIntersection(this, material, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
             if (intersection) {
               intersection.faceIndex = Math.floor(i / 3);
-              intersects.push(intersection);
+              intersects2.push(intersection);
             }
           }
         }
@@ -13010,7 +13010,7 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
               if (intersection) {
                 intersection.faceIndex = Math.floor(j / 3);
                 intersection.face.materialIndex = group.materialIndex;
-                intersects.push(intersection);
+                intersects2.push(intersection);
               }
             }
           }
@@ -13024,7 +13024,7 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
             intersection = checkGeometryIntersection(this, material, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
             if (intersection) {
               intersection.faceIndex = Math.floor(i / 3);
-              intersects.push(intersection);
+              intersects2.push(intersection);
             }
           }
         }
@@ -13263,7 +13263,7 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
         objectInfluences[i] = array[dataIndex + i];
       }
     }
-    raycast(raycaster, intersects) {
+    raycast(raycaster, intersects2) {
       const matrixWorld = this.matrixWorld;
       const raycastTimes = this.count;
       _mesh$1.geometry = this.geometry;
@@ -13282,7 +13282,7 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
           const intersect = _instanceIntersects[i];
           intersect.instanceId = instanceId;
           intersect.object = this;
-          intersects.push(intersect);
+          intersects2.push(intersect);
         }
         _instanceIntersects.length = 0;
       }
@@ -14542,7 +14542,7 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
       }
       this._visibilityChanged = true;
     }
-    raycast(raycaster, intersects) {
+    raycast(raycaster, intersects2) {
       const instanceInfo = this._instanceInfo;
       const geometryInfoList = this._geometryInfo;
       const matrixWorld = this.matrixWorld;
@@ -14575,7 +14575,7 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
           const intersect = _batchIntersects[j];
           intersect.object = this;
           intersect.batchId = i;
-          intersects.push(intersect);
+          intersects2.push(intersect);
         }
         _batchIntersects.length = 0;
       }
@@ -15207,10 +15207,10 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
         const vertex2 = new Vector3();
         let groupCount = 0;
         const radius = top === true ? radiusTop : radiusBottom;
-        const sign = top === true ? 1 : -1;
+        const sign2 = top === true ? 1 : -1;
         for (let x = 1; x <= radialSegments; x++) {
-          vertices.push(0, halfHeight * sign, 0);
-          normals.push(0, sign, 0);
+          vertices.push(0, halfHeight * sign2, 0);
+          normals.push(0, sign2, 0);
           uvs.push(0.5, 0.5);
           index++;
         }
@@ -15221,12 +15221,12 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
           const cosTheta = Math.cos(theta);
           const sinTheta = Math.sin(theta);
           vertex2.x = radius * sinTheta;
-          vertex2.y = halfHeight * sign;
+          vertex2.y = halfHeight * sign2;
           vertex2.z = radius * cosTheta;
           vertices.push(vertex2.x, vertex2.y, vertex2.z);
-          normals.push(0, sign, 0);
+          normals.push(0, sign2, 0);
           uv.x = cosTheta * 0.5 + 0.5;
-          uv.y = sinTheta * 0.5 * sign + 0.5;
+          uv.y = sinTheta * 0.5 * sign2 + 0.5;
           uvs.push(uv.x, uv.y);
           index++;
         }
@@ -16461,6 +16461,1388 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
     QuadraticBezierCurve3,
     SplineCurve
   });
+  var CurvePath = class extends Curve {
+    /**
+     * Constructs a new curve path.
+     */
+    constructor() {
+      super();
+      this.type = "CurvePath";
+      this.curves = [];
+      this.autoClose = false;
+      this.cacheLengths = null;
+    }
+    /**
+     * Adds a curve to this curve path.
+     *
+     * @param {Curve} curve - The curve to add.
+     */
+    add(curve) {
+      this.curves.push(curve);
+    }
+    /**
+     * Adds a line curve to close the path.
+     *
+     * @return {CurvePath} A reference to this curve path.
+     */
+    closePath() {
+      const startPoint = this.curves[0].getPoint(0);
+      const endPoint = this.curves[this.curves.length - 1].getPoint(1);
+      if (!startPoint.equals(endPoint)) {
+        const lineType = startPoint.isVector2 === true ? "LineCurve" : "LineCurve3";
+        this.curves.push(new Curves[lineType](endPoint, startPoint));
+      }
+      return this;
+    }
+    /**
+     * This method returns a vector in 2D or 3D space (depending on the curve definitions)
+     * for the given interpolation factor.
+     *
+     * @param {number} t - A interpolation factor representing a position on the curve. Must be in the range `[0,1]`.
+     * @param {(Vector2|Vector3)} [optionalTarget] - The optional target vector the result is written to.
+     * @return {?(Vector2|Vector3)} The position on the curve. It can be a 2D or 3D vector depending on the curve definition.
+     */
+    getPoint(t, optionalTarget) {
+      const d = t * this.getLength();
+      const curveLengths = this.getCurveLengths();
+      let i = 0;
+      while (i < curveLengths.length) {
+        if (curveLengths[i] >= d) {
+          const diff = curveLengths[i] - d;
+          const curve = this.curves[i];
+          const segmentLength = curve.getLength();
+          const u = segmentLength === 0 ? 0 : 1 - diff / segmentLength;
+          return curve.getPointAt(u, optionalTarget);
+        }
+        i++;
+      }
+      return null;
+    }
+    getLength() {
+      const lens = this.getCurveLengths();
+      return lens[lens.length - 1];
+    }
+    updateArcLengths() {
+      this.needsUpdate = true;
+      this.cacheLengths = null;
+      this.getCurveLengths();
+    }
+    /**
+     * Returns list of cumulative curve lengths of the defined curves.
+     *
+     * @return {Array<number>} The curve lengths.
+     */
+    getCurveLengths() {
+      if (this.cacheLengths && this.cacheLengths.length === this.curves.length) {
+        return this.cacheLengths;
+      }
+      const lengths = [];
+      let sums = 0;
+      for (let i = 0, l = this.curves.length; i < l; i++) {
+        sums += this.curves[i].getLength();
+        lengths.push(sums);
+      }
+      this.cacheLengths = lengths;
+      return lengths;
+    }
+    /**
+     * This method samples the curve path via {@link CurvePath#getPoint} and returns an array of
+     * equi-spaced points across the entire path. If {@link CurvePath#autoClose} is `true`, the
+     * first point is appended at the end.
+     *
+     * @param {number} [divisions=40] - The number of divisions.
+     * @return {Array<(Vector2|Vector3)>} An array holding the sampled curve values.
+     */
+    getSpacedPoints(divisions = 40) {
+      const points = [];
+      for (let i = 0; i <= divisions; i++) {
+        points.push(this.getPoint(i / divisions));
+      }
+      if (this.autoClose) {
+        points.push(points[0]);
+      }
+      return points;
+    }
+    /**
+     * This method samples each curve of the path and returns an array of points representing
+     * the path shape. Consecutive duplicate points are removed. If {@link CurvePath#autoClose}
+     * is `true`, the first point is appended at the end if necessary.
+     *
+     * @param {number} [divisions=12] - The number of divisions per curve. Line curves always use
+     * one division, ellipse curves twice this value and {@link SplineCurve} instances this value times their
+     * point count. All other curves use this value.
+     * @return {Array<(Vector2|Vector3)>} An array holding the sampled curve values.
+     */
+    getPoints(divisions = 12) {
+      const points = [];
+      let last;
+      for (let i = 0, curves = this.curves; i < curves.length; i++) {
+        const curve = curves[i];
+        const resolution = curve.isEllipseCurve ? divisions * 2 : curve.isLineCurve || curve.isLineCurve3 ? 1 : curve.isSplineCurve ? divisions * curve.points.length : divisions;
+        const pts = curve.getPoints(resolution);
+        for (let j = 0; j < pts.length; j++) {
+          const point = pts[j];
+          if (last && last.equals(point)) continue;
+          points.push(point);
+          last = point;
+        }
+      }
+      if (this.autoClose && points.length > 1 && !points[points.length - 1].equals(points[0])) {
+        points.push(points[0]);
+      }
+      return points;
+    }
+    copy(source) {
+      super.copy(source);
+      this.curves = [];
+      for (let i = 0, l = source.curves.length; i < l; i++) {
+        const curve = source.curves[i];
+        this.curves.push(curve.clone());
+      }
+      this.autoClose = source.autoClose;
+      this.cacheLengths = null;
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.autoClose = this.autoClose;
+      data.curves = [];
+      for (let i = 0, l = this.curves.length; i < l; i++) {
+        const curve = this.curves[i];
+        data.curves.push(curve.toJSON());
+      }
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.autoClose = json.autoClose;
+      this.curves = [];
+      for (let i = 0, l = json.curves.length; i < l; i++) {
+        const curve = json.curves[i];
+        this.curves.push(new Curves[curve.type]().fromJSON(curve));
+      }
+      this.cacheLengths = null;
+      return this;
+    }
+  };
+  var Path = class extends CurvePath {
+    /**
+     * Constructs a new path.
+     *
+     * @param {Array<Vector2>} [points] - An array of 2D points defining the path.
+     */
+    constructor(points) {
+      super();
+      this.type = "Path";
+      this.currentPoint = new Vector2();
+      if (points) {
+        this.setFromPoints(points);
+      }
+    }
+    /**
+     * Creates a path from the given list of points. The points are added
+     * to the path as instances of {@link LineCurve}.
+     *
+     * @param {Array<Vector2>} points - An array of 2D points.
+     * @return {Path} A reference to this path.
+     */
+    setFromPoints(points) {
+      this.moveTo(points[0].x, points[0].y);
+      for (let i = 1, l = points.length; i < l; i++) {
+        this.lineTo(points[i].x, points[i].y);
+      }
+      return this;
+    }
+    /**
+     * Moves {@link Path#currentPoint} to the given point.
+     *
+     * @param {number} x - The x coordinate.
+     * @param {number} y - The y coordinate.
+     * @return {Path} A reference to this path.
+     */
+    moveTo(x, y) {
+      this.currentPoint.set(x, y);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link LineCurve} to the path by connecting
+     * the current point with the given one.
+     *
+     * @param {number} x - The x coordinate of the end point.
+     * @param {number} y - The y coordinate of the end point.
+     * @return {Path} A reference to this path.
+     */
+    lineTo(x, y) {
+      const curve = new LineCurve(this.currentPoint.clone(), new Vector2(x, y));
+      this.curves.push(curve);
+      this.currentPoint.set(x, y);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link QuadraticBezierCurve} to the path by connecting
+     * the current point with the given one.
+     *
+     * @param {number} aCPx - The x coordinate of the control point.
+     * @param {number} aCPy - The y coordinate of the control point.
+     * @param {number} aX - The x coordinate of the end point.
+     * @param {number} aY - The y coordinate of the end point.
+     * @return {Path} A reference to this path.
+     */
+    quadraticCurveTo(aCPx, aCPy, aX, aY) {
+      const curve = new QuadraticBezierCurve(
+        this.currentPoint.clone(),
+        new Vector2(aCPx, aCPy),
+        new Vector2(aX, aY)
+      );
+      this.curves.push(curve);
+      this.currentPoint.set(aX, aY);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link CubicBezierCurve} to the path by connecting
+     * the current point with the given one.
+     *
+     * @param {number} aCP1x - The x coordinate of the first control point.
+     * @param {number} aCP1y - The y coordinate of the first control point.
+     * @param {number} aCP2x - The x coordinate of the second control point.
+     * @param {number} aCP2y - The y coordinate of the second control point.
+     * @param {number} aX - The x coordinate of the end point.
+     * @param {number} aY - The y coordinate of the end point.
+     * @return {Path} A reference to this path.
+     */
+    bezierCurveTo(aCP1x, aCP1y, aCP2x, aCP2y, aX, aY) {
+      const curve = new CubicBezierCurve(
+        this.currentPoint.clone(),
+        new Vector2(aCP1x, aCP1y),
+        new Vector2(aCP2x, aCP2y),
+        new Vector2(aX, aY)
+      );
+      this.curves.push(curve);
+      this.currentPoint.set(aX, aY);
+      return this;
+    }
+    /**
+     * Adds an instance of {@link SplineCurve} to the path by connecting
+     * the current point with the given list of points.
+     *
+     * @param {Array<Vector2>} pts - An array of points in 2D space.
+     * @return {Path} A reference to this path.
+     */
+    splineThru(pts) {
+      const npts = [this.currentPoint.clone()].concat(pts);
+      const curve = new SplineCurve(npts);
+      this.curves.push(curve);
+      this.currentPoint.copy(pts[pts.length - 1]);
+      return this;
+    }
+    /**
+     * Adds an arc as an instance of {@link EllipseCurve} to the path, positioned relative
+     * to the current point.
+     *
+     * @param {number} aX - The x offset of the center of the arc from {@link Path#currentPoint}.
+     * @param {number} aY - The y offset of the center of the arc from {@link Path#currentPoint}.
+     * @param {number} [aRadius=1] - The radius of the arc.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the arc clockwise or not.
+     * @return {Path} A reference to this path.
+     */
+    arc(aX, aY, aRadius, aStartAngle, aEndAngle, aClockwise) {
+      const x0 = this.currentPoint.x;
+      const y0 = this.currentPoint.y;
+      this.absarc(
+        aX + x0,
+        aY + y0,
+        aRadius,
+        aStartAngle,
+        aEndAngle,
+        aClockwise
+      );
+      return this;
+    }
+    /**
+     * Adds an absolutely positioned arc as an instance of {@link EllipseCurve} to the path.
+     *
+     * @param {number} [aX=0] - The x coordinate of the center of the arc.
+     * @param {number} [aY=0] - The y coordinate of the center of the arc.
+     * @param {number} [aRadius=1] - The radius of the arc.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the arc clockwise or not.
+     * @return {Path} A reference to this path.
+     */
+    absarc(aX, aY, aRadius, aStartAngle, aEndAngle, aClockwise) {
+      this.absellipse(aX, aY, aRadius, aRadius, aStartAngle, aEndAngle, aClockwise);
+      return this;
+    }
+    /**
+     * Adds an ellipse as an instance of {@link EllipseCurve} to the path, positioned relative
+     * to the current point
+     *
+     * @param {number} aX - The x offset of the center of the ellipse from {@link Path#currentPoint}.
+     * @param {number} aY - The y offset of the center of the ellipse from {@link Path#currentPoint}.
+     * @param {number} [xRadius=1] - The radius of the ellipse in the x axis.
+     * @param {number} [yRadius=1] - The radius of the ellipse in the y axis.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the ellipse clockwise or not.
+     * @param {number} [aRotation=0] - The rotation angle of the ellipse in radians, counterclockwise from the positive X axis.
+     * @return {Path} A reference to this path.
+     */
+    ellipse(aX, aY, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation) {
+      const x0 = this.currentPoint.x;
+      const y0 = this.currentPoint.y;
+      this.absellipse(aX + x0, aY + y0, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation);
+      return this;
+    }
+    /**
+     * Adds an absolutely positioned ellipse as an instance of {@link EllipseCurve} to the path.
+     *
+     * @param {number} [aX=0] - The x coordinate of the absolute center of the ellipse.
+     * @param {number} [aY=0] - The y coordinate of the absolute center of the ellipse.
+     * @param {number} [xRadius=1] - The radius of the ellipse in the x axis.
+     * @param {number} [yRadius=1] - The radius of the ellipse in the y axis.
+     * @param {number} [aStartAngle=0] - The start angle in radians.
+     * @param {number} [aEndAngle=Math.PI*2] - The end angle in radians.
+     * @param {boolean} [aClockwise=false] - Whether to sweep the ellipse clockwise or not.
+     * @param {number} [aRotation=0] - The rotation angle of the ellipse in radians, counterclockwise from the positive X axis.
+     * @return {Path} A reference to this path.
+     */
+    absellipse(aX, aY, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation) {
+      const curve = new EllipseCurve(aX, aY, xRadius, yRadius, aStartAngle, aEndAngle, aClockwise, aRotation);
+      if (this.curves.length > 0) {
+        const firstPoint = curve.getPoint(0);
+        if (!firstPoint.equals(this.currentPoint)) {
+          this.lineTo(firstPoint.x, firstPoint.y);
+        }
+      }
+      this.curves.push(curve);
+      const lastPoint = curve.getPoint(1);
+      this.currentPoint.copy(lastPoint);
+      return this;
+    }
+    copy(source) {
+      super.copy(source);
+      this.currentPoint.copy(source.currentPoint);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.currentPoint = this.currentPoint.toArray();
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.currentPoint.fromArray(json.currentPoint);
+      return this;
+    }
+  };
+  var Shape = class extends Path {
+    /**
+     * Constructs a new shape.
+     *
+     * @param {Array<Vector2>} [points] - An array of 2D points defining the shape.
+     */
+    constructor(points) {
+      super(points);
+      this.uuid = generateUUID();
+      this.type = "Shape";
+      this.holes = [];
+    }
+    /**
+     * Returns an array representing each contour of the holes
+     * as a list of 2D points.
+     *
+     * @param {number} divisions - The fineness of the result.
+     * @return {Array<Array<Vector2>>} The holes as a series of 2D points.
+     */
+    getPointsHoles(divisions) {
+      const holesPts = [];
+      for (let i = 0, l = this.holes.length; i < l; i++) {
+        holesPts[i] = this.holes[i].getPoints(divisions);
+      }
+      return holesPts;
+    }
+    // get points of shape and holes (keypoints based on segments parameter)
+    /**
+     * Returns an object that holds contour data for the shape and its holes as
+     * arrays of 2D points.
+     *
+     * @param {number} divisions - The fineness of the result.
+     * @return {{shape:Array<Vector2>,holes:Array<Array<Vector2>>}} An object with contour data.
+     */
+    extractPoints(divisions) {
+      return {
+        shape: this.getPoints(divisions),
+        holes: this.getPointsHoles(divisions)
+      };
+    }
+    copy(source) {
+      super.copy(source);
+      this.holes = [];
+      for (let i = 0, l = source.holes.length; i < l; i++) {
+        const hole = source.holes[i];
+        this.holes.push(hole.clone());
+      }
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      data.uuid = this.uuid;
+      data.holes = [];
+      for (let i = 0, l = this.holes.length; i < l; i++) {
+        const hole = this.holes[i];
+        data.holes.push(hole.toJSON());
+      }
+      return data;
+    }
+    fromJSON(json) {
+      super.fromJSON(json);
+      this.uuid = json.uuid;
+      this.holes = [];
+      for (let i = 0, l = json.holes.length; i < l; i++) {
+        const hole = json.holes[i];
+        this.holes.push(new Path().fromJSON(hole));
+      }
+      return this;
+    }
+  };
+  function earcut(data, holeIndices, dim = 2) {
+    const hasHoles = holeIndices && holeIndices.length;
+    const outerLen = hasHoles ? holeIndices[0] * dim : data.length;
+    let outerNode = linkedList(data, 0, outerLen, dim, true);
+    const triangles = [];
+    if (!outerNode || outerNode.next === outerNode.prev) return triangles;
+    let minX, minY, invSize;
+    if (hasHoles) outerNode = eliminateHoles(data, holeIndices, outerNode, dim);
+    if (data.length > 80 * dim) {
+      minX = data[0];
+      minY = data[1];
+      let maxX = minX;
+      let maxY = minY;
+      for (let i = dim; i < outerLen; i += dim) {
+        const x = data[i];
+        const y = data[i + 1];
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+      invSize = Math.max(maxX - minX, maxY - minY);
+      invSize = invSize !== 0 ? 32767 / invSize : 0;
+    }
+    earcutLinked(outerNode, triangles, dim, minX, minY, invSize, 0);
+    return triangles;
+  }
+  function linkedList(data, start, end, dim, clockwise) {
+    let last;
+    if (clockwise === signedArea(data, start, end, dim) > 0) {
+      for (let i = start; i < end; i += dim) last = insertNode(i / dim | 0, data[i], data[i + 1], last);
+    } else {
+      for (let i = end - dim; i >= start; i -= dim) last = insertNode(i / dim | 0, data[i], data[i + 1], last);
+    }
+    if (last && equals(last, last.next)) {
+      removeNode(last);
+      last = last.next;
+    }
+    return last;
+  }
+  function filterPoints(start, end) {
+    if (!start) return start;
+    if (!end) end = start;
+    let p = start, again;
+    do {
+      again = false;
+      if (!p.steiner && (equals(p, p.next) || area(p.prev, p, p.next) === 0)) {
+        removeNode(p);
+        p = end = p.prev;
+        if (p === p.next) break;
+        again = true;
+      } else {
+        p = p.next;
+      }
+    } while (again || p !== end);
+    return end;
+  }
+  function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass) {
+    if (!ear) return;
+    if (!pass && invSize) indexCurve(ear, minX, minY, invSize);
+    let stop = ear;
+    while (ear.prev !== ear.next) {
+      const prev = ear.prev;
+      const next = ear.next;
+      if (invSize ? isEarHashed(ear, minX, minY, invSize) : isEar(ear)) {
+        triangles.push(prev.i, ear.i, next.i);
+        removeNode(ear);
+        ear = next.next;
+        stop = next.next;
+        continue;
+      }
+      ear = next;
+      if (ear === stop) {
+        if (!pass) {
+          earcutLinked(filterPoints(ear), triangles, dim, minX, minY, invSize, 1);
+        } else if (pass === 1) {
+          ear = cureLocalIntersections(filterPoints(ear), triangles);
+          earcutLinked(ear, triangles, dim, minX, minY, invSize, 2);
+        } else if (pass === 2) {
+          splitEarcut(ear, triangles, dim, minX, minY, invSize);
+        }
+        break;
+      }
+    }
+  }
+  function isEar(ear) {
+    const a = ear.prev, b = ear, c = ear.next;
+    if (area(a, b, c) >= 0) return false;
+    const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+    const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
+    let p = c.next;
+    while (p !== a) {
+      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+      p = p.next;
+    }
+    return true;
+  }
+  function isEarHashed(ear, minX, minY, invSize) {
+    const a = ear.prev, b = ear, c = ear.next;
+    if (area(a, b, c) >= 0) return false;
+    const ax = a.x, bx = b.x, cx = c.x, ay = a.y, by = b.y, cy = c.y;
+    const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
+    const minZ = zOrder(x0, y0, minX, minY, invSize), maxZ = zOrder(x1, y1, minX, minY, invSize);
+    let p = ear.prevZ, n = ear.nextZ;
+    while (p && p.z >= minZ && n && n.z <= maxZ) {
+      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+      p = p.prevZ;
+      if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+      n = n.nextZ;
+    }
+    while (p && p.z >= minZ) {
+      if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && p !== a && p !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p.x, p.y) && area(p.prev, p, p.next) >= 0) return false;
+      p = p.prevZ;
+    }
+    while (n && n.z <= maxZ) {
+      if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
+      n = n.nextZ;
+    }
+    return true;
+  }
+  function cureLocalIntersections(start, triangles) {
+    let p = start;
+    do {
+      const a = p.prev, b = p.next.next;
+      if (!equals(a, b) && intersects(a, p, p.next, b) && locallyInside(a, b) && locallyInside(b, a)) {
+        triangles.push(a.i, p.i, b.i);
+        removeNode(p);
+        removeNode(p.next);
+        p = start = b;
+      }
+      p = p.next;
+    } while (p !== start);
+    return filterPoints(p);
+  }
+  function splitEarcut(start, triangles, dim, minX, minY, invSize) {
+    let a = start;
+    do {
+      let b = a.next.next;
+      while (b !== a.prev) {
+        if (a.i !== b.i && isValidDiagonal(a, b)) {
+          let c = splitPolygon(a, b);
+          a = filterPoints(a, a.next);
+          c = filterPoints(c, c.next);
+          earcutLinked(a, triangles, dim, minX, minY, invSize, 0);
+          earcutLinked(c, triangles, dim, minX, minY, invSize, 0);
+          return;
+        }
+        b = b.next;
+      }
+      a = a.next;
+    } while (a !== start);
+  }
+  function eliminateHoles(data, holeIndices, outerNode, dim) {
+    const queue = [];
+    for (let i = 0, len = holeIndices.length; i < len; i++) {
+      const start = holeIndices[i] * dim;
+      const end = i < len - 1 ? holeIndices[i + 1] * dim : data.length;
+      const list = linkedList(data, start, end, dim, false);
+      if (list === list.next) list.steiner = true;
+      queue.push(getLeftmost(list));
+    }
+    queue.sort(compareXYSlope);
+    for (let i = 0; i < queue.length; i++) {
+      outerNode = eliminateHole(queue[i], outerNode);
+    }
+    return outerNode;
+  }
+  function compareXYSlope(a, b) {
+    let result = a.x - b.x;
+    if (result === 0) {
+      result = a.y - b.y;
+      if (result === 0) {
+        const aSlope = (a.next.y - a.y) / (a.next.x - a.x);
+        const bSlope = (b.next.y - b.y) / (b.next.x - b.x);
+        result = aSlope - bSlope;
+      }
+    }
+    return result;
+  }
+  function eliminateHole(hole, outerNode) {
+    const bridge = findHoleBridge(hole, outerNode);
+    if (!bridge) {
+      return outerNode;
+    }
+    const bridgeReverse = splitPolygon(bridge, hole);
+    filterPoints(bridgeReverse, bridgeReverse.next);
+    return filterPoints(bridge, bridge.next);
+  }
+  function findHoleBridge(hole, outerNode) {
+    let p = outerNode;
+    const hx = hole.x;
+    const hy = hole.y;
+    let qx = -Infinity;
+    let m;
+    if (equals(hole, p)) return p;
+    do {
+      if (equals(hole, p.next)) return p.next;
+      else if (hy <= p.y && hy >= p.next.y && p.next.y !== p.y) {
+        const x = p.x + (hy - p.y) * (p.next.x - p.x) / (p.next.y - p.y);
+        if (x <= hx && x > qx) {
+          qx = x;
+          m = p.x < p.next.x ? p : p.next;
+          if (x === hx) return m;
+        }
+      }
+      p = p.next;
+    } while (p !== outerNode);
+    if (!m) return null;
+    const stop = m;
+    const mx = m.x;
+    const my = m.y;
+    let tanMin = Infinity;
+    p = m;
+    do {
+      if (hx >= p.x && p.x >= mx && hx !== p.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p.x, p.y)) {
+        const tan = Math.abs(hy - p.y) / (hx - p.x);
+        if (locallyInside(p, hole) && (tan < tanMin || tan === tanMin && (p.x > m.x || p.x === m.x && sectorContainsSector(m, p)))) {
+          m = p;
+          tanMin = tan;
+        }
+      }
+      p = p.next;
+    } while (p !== stop);
+    return m;
+  }
+  function sectorContainsSector(m, p) {
+    return area(m.prev, m, p.prev) < 0 && area(p.next, m, m.next) < 0;
+  }
+  function indexCurve(start, minX, minY, invSize) {
+    let p = start;
+    do {
+      if (p.z === 0) p.z = zOrder(p.x, p.y, minX, minY, invSize);
+      p.prevZ = p.prev;
+      p.nextZ = p.next;
+      p = p.next;
+    } while (p !== start);
+    p.prevZ.nextZ = null;
+    p.prevZ = null;
+    sortLinked(p);
+  }
+  function sortLinked(list) {
+    let numMerges;
+    let inSize = 1;
+    do {
+      let p = list;
+      let e;
+      list = null;
+      let tail = null;
+      numMerges = 0;
+      while (p) {
+        numMerges++;
+        let q = p;
+        let pSize = 0;
+        for (let i = 0; i < inSize; i++) {
+          pSize++;
+          q = q.nextZ;
+          if (!q) break;
+        }
+        let qSize = inSize;
+        while (pSize > 0 || qSize > 0 && q) {
+          if (pSize !== 0 && (qSize === 0 || !q || p.z <= q.z)) {
+            e = p;
+            p = p.nextZ;
+            pSize--;
+          } else {
+            e = q;
+            q = q.nextZ;
+            qSize--;
+          }
+          if (tail) tail.nextZ = e;
+          else list = e;
+          e.prevZ = tail;
+          tail = e;
+        }
+        p = q;
+      }
+      tail.nextZ = null;
+      inSize *= 2;
+    } while (numMerges > 1);
+    return list;
+  }
+  function zOrder(x, y, minX, minY, invSize) {
+    x = (x - minX) * invSize | 0;
+    y = (y - minY) * invSize | 0;
+    x = (x | x << 8) & 16711935;
+    x = (x | x << 4) & 252645135;
+    x = (x | x << 2) & 858993459;
+    x = (x | x << 1) & 1431655765;
+    y = (y | y << 8) & 16711935;
+    y = (y | y << 4) & 252645135;
+    y = (y | y << 2) & 858993459;
+    y = (y | y << 1) & 1431655765;
+    return x | y << 1;
+  }
+  function getLeftmost(start) {
+    let p = start, leftmost = start;
+    do {
+      if (p.x < leftmost.x || p.x === leftmost.x && p.y < leftmost.y) leftmost = p;
+      p = p.next;
+    } while (p !== start);
+    return leftmost;
+  }
+  function pointInTriangle(ax, ay, bx, by, cx, cy, px2, py2) {
+    return (cx - px2) * (ay - py2) >= (ax - px2) * (cy - py2) && (ax - px2) * (by - py2) >= (bx - px2) * (ay - py2) && (bx - px2) * (cy - py2) >= (cx - px2) * (by - py2);
+  }
+  function pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, px2, py2) {
+    return !(ax === px2 && ay === py2) && pointInTriangle(ax, ay, bx, by, cx, cy, px2, py2);
+  }
+  function isValidDiagonal(a, b) {
+    return a.next.i !== b.i && a.prev.i !== b.i && !intersectsPolygon(a, b) && // doesn't intersect other edges
+    (locallyInside(a, b) && locallyInside(b, a) && middleInside(a, b) && // locally visible
+    (area(a.prev, a, b.prev) || area(a, b.prev, b)) || // does not create opposite-facing sectors
+    equals(a, b) && area(a.prev, a, a.next) > 0 && area(b.prev, b, b.next) > 0);
+  }
+  function area(p, q, r) {
+    return (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);
+  }
+  function equals(p1, p2) {
+    return p1.x === p2.x && p1.y === p2.y;
+  }
+  function intersects(p1, q1, p2, q2) {
+    const o1 = sign(area(p1, q1, p2));
+    const o2 = sign(area(p1, q1, q2));
+    const o3 = sign(area(p2, q2, p1));
+    const o4 = sign(area(p2, q2, q1));
+    if (o1 !== o2 && o3 !== o4) return true;
+    if (o1 === 0 && onSegment(p1, p2, q1)) return true;
+    if (o2 === 0 && onSegment(p1, q2, q1)) return true;
+    if (o3 === 0 && onSegment(p2, p1, q2)) return true;
+    if (o4 === 0 && onSegment(p2, q1, q2)) return true;
+    return false;
+  }
+  function onSegment(p, q, r) {
+    return q.x <= Math.max(p.x, r.x) && q.x >= Math.min(p.x, r.x) && q.y <= Math.max(p.y, r.y) && q.y >= Math.min(p.y, r.y);
+  }
+  function sign(num2) {
+    return num2 > 0 ? 1 : num2 < 0 ? -1 : 0;
+  }
+  function intersectsPolygon(a, b) {
+    let p = a;
+    do {
+      if (p.i !== a.i && p.next.i !== a.i && p.i !== b.i && p.next.i !== b.i && intersects(p, p.next, a, b)) return true;
+      p = p.next;
+    } while (p !== a);
+    return false;
+  }
+  function locallyInside(a, b) {
+    return area(a.prev, a, a.next) < 0 ? area(a, b, a.next) >= 0 && area(a, a.prev, b) >= 0 : area(a, b, a.prev) < 0 || area(a, a.next, b) < 0;
+  }
+  function middleInside(a, b) {
+    let p = a;
+    let inside = false;
+    const px2 = (a.x + b.x) / 2;
+    const py2 = (a.y + b.y) / 2;
+    do {
+      if (p.y > py2 !== p.next.y > py2 && p.next.y !== p.y && px2 < (p.next.x - p.x) * (py2 - p.y) / (p.next.y - p.y) + p.x)
+        inside = !inside;
+      p = p.next;
+    } while (p !== a);
+    return inside;
+  }
+  function splitPolygon(a, b) {
+    const a2 = createNode(a.i, a.x, a.y), b2 = createNode(b.i, b.x, b.y), an = a.next, bp = b.prev;
+    a.next = b;
+    b.prev = a;
+    a2.next = an;
+    an.prev = a2;
+    b2.next = a2;
+    a2.prev = b2;
+    bp.next = b2;
+    b2.prev = bp;
+    return b2;
+  }
+  function insertNode(i, x, y, last) {
+    const p = createNode(i, x, y);
+    if (!last) {
+      p.prev = p;
+      p.next = p;
+    } else {
+      p.next = last.next;
+      p.prev = last;
+      last.next.prev = p;
+      last.next = p;
+    }
+    return p;
+  }
+  function removeNode(p) {
+    p.next.prev = p.prev;
+    p.prev.next = p.next;
+    if (p.prevZ) p.prevZ.nextZ = p.nextZ;
+    if (p.nextZ) p.nextZ.prevZ = p.prevZ;
+  }
+  function createNode(i, x, y) {
+    return {
+      i,
+      // vertex index in coordinates array
+      x,
+      y,
+      // vertex coordinates
+      prev: null,
+      // previous and next vertex nodes in a polygon ring
+      next: null,
+      z: 0,
+      // z-order curve value
+      prevZ: null,
+      // previous and next nodes in z-order
+      nextZ: null,
+      steiner: false
+      // indicates whether this is a steiner point
+    };
+  }
+  function signedArea(data, start, end, dim) {
+    let sum = 0;
+    for (let i = start, j = end - dim; i < end; i += dim) {
+      sum += (data[j] - data[i]) * (data[i + 1] + data[j + 1]);
+      j = i;
+    }
+    return sum;
+  }
+  var Earcut = class {
+    /**
+     * Triangulates the given shape definition by returning an array of triangles.
+     *
+     * @param {Array<number>} data - An array with 2D points.
+     * @param {Array<number>} holeIndices - An array with indices defining holes.
+     * @param {number} [dim=2] - The number of coordinates per vertex in the input array.
+     * @return {Array<number>} An array representing the triangulated faces. Each face is defined by three consecutive numbers
+     * representing vertex indices.
+     */
+    static triangulate(data, holeIndices, dim = 2) {
+      return earcut(data, holeIndices, dim);
+    }
+  };
+  var ShapeUtils = class _ShapeUtils {
+    /**
+     * Calculate the signed area of a ( 2D ) contour polygon. The result is
+     * negative for a clockwise winding order.
+     *
+     * @param {Array<Vector2>} contour - An array of 2D points.
+     * @return {number} The signed area.
+     */
+    static area(contour) {
+      const n = contour.length;
+      let a = 0;
+      for (let p = n - 1, q = 0; q < n; p = q++) {
+        a += contour[p].x * contour[q].y - contour[q].x * contour[p].y;
+      }
+      return a * 0.5;
+    }
+    /**
+     * Returns `true` if the given contour uses a clockwise winding order.
+     *
+     * @param {Array<Vector2>} pts - An array of 2D points defining a polygon.
+     * @return {boolean} Whether the given contour uses a clockwise winding order or not.
+     */
+    static isClockWise(pts) {
+      return _ShapeUtils.area(pts) < 0;
+    }
+    /**
+     * Triangulates the given shape definition.
+     *
+     * @param {Array<Vector2>} contour - An array of 2D points defining the contour.
+     * @param {Array<Array<Vector2>>} holes - An array that holds arrays of 2D points defining the holes.
+     * @return {Array<Array<number>>} An array that holds for each face definition an array with three indices.
+     */
+    static triangulateShape(contour, holes) {
+      const vertices = [];
+      const holeIndices = [];
+      const faces = [];
+      removeDupEndPts(contour);
+      addContour(vertices, contour);
+      let holeIndex = contour.length;
+      holes.forEach(removeDupEndPts);
+      for (let i = 0; i < holes.length; i++) {
+        holeIndices.push(holeIndex);
+        holeIndex += holes[i].length;
+        addContour(vertices, holes[i]);
+      }
+      const triangles = Earcut.triangulate(vertices, holeIndices);
+      for (let i = 0; i < triangles.length; i += 3) {
+        faces.push(triangles.slice(i, i + 3));
+      }
+      return faces;
+    }
+  };
+  function removeDupEndPts(points) {
+    const l = points.length;
+    if (l > 2 && points[l - 1].equals(points[0])) {
+      points.pop();
+    }
+  }
+  function addContour(vertices, contour) {
+    for (let i = 0; i < contour.length; i++) {
+      vertices.push(contour[i].x);
+      vertices.push(contour[i].y);
+    }
+  }
+  var ExtrudeGeometry = class _ExtrudeGeometry extends BufferGeometry {
+    /**
+     * Constructs a new extrude geometry.
+     *
+     * @param {Shape|Array<Shape>} [shapes] - A shape or an array of shapes.
+     * @param {ExtrudeGeometry~Options} [options] - The extrude settings.
+     */
+    constructor(shapes = new Shape([new Vector2(0.5, 0.5), new Vector2(-0.5, 0.5), new Vector2(-0.5, -0.5), new Vector2(0.5, -0.5)]), options = {}) {
+      super();
+      this.type = "ExtrudeGeometry";
+      this.parameters = {
+        shapes,
+        options
+      };
+      shapes = Array.isArray(shapes) ? shapes : [shapes];
+      const scope = this;
+      const verticesArray = [];
+      const uvArray = [];
+      for (let i = 0, l = shapes.length; i < l; i++) {
+        const shape = shapes[i];
+        addShape(shape);
+      }
+      this.setAttribute("position", new Float32BufferAttribute(verticesArray, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvArray, 2));
+      this.computeVertexNormals();
+      function addShape(shape) {
+        const placeholder = [];
+        const curveSegments = options.curveSegments !== void 0 ? options.curveSegments : 12;
+        const steps = options.steps !== void 0 ? options.steps : 1;
+        const depth = options.depth !== void 0 ? options.depth : 1;
+        let bevelEnabled = options.bevelEnabled !== void 0 ? options.bevelEnabled : true;
+        let bevelThickness = options.bevelThickness !== void 0 ? options.bevelThickness : 0.2;
+        let bevelSize = options.bevelSize !== void 0 ? options.bevelSize : bevelThickness - 0.1;
+        let bevelOffset = options.bevelOffset !== void 0 ? options.bevelOffset : 0;
+        let bevelSegments = options.bevelSegments !== void 0 ? options.bevelSegments : 3;
+        const extrudePath = options.extrudePath;
+        const uvgen = options.UVGenerator !== void 0 ? options.UVGenerator : WorldUVGenerator;
+        let extrudePts, extrudeByPath = false;
+        let splineTube, binormal, normal, position2;
+        if (extrudePath) {
+          extrudePts = extrudePath.getSpacedPoints(steps);
+          extrudeByPath = true;
+          bevelEnabled = false;
+          const isClosed = extrudePath.isCatmullRomCurve3 ? extrudePath.closed : false;
+          splineTube = extrudePath.computeFrenetFrames(steps, isClosed);
+          binormal = new Vector3();
+          normal = new Vector3();
+          position2 = new Vector3();
+        }
+        if (!bevelEnabled) {
+          bevelSegments = 0;
+          bevelThickness = 0;
+          bevelSize = 0;
+          bevelOffset = 0;
+        }
+        const shapePoints = shape.extractPoints(curveSegments);
+        let vertices = shapePoints.shape;
+        const holes = shapePoints.holes;
+        const reverse = !ShapeUtils.isClockWise(vertices);
+        if (reverse) {
+          vertices = vertices.reverse();
+        }
+        for (let h = 0, hl = holes.length; h < hl; h++) {
+          const ahole = holes[h];
+          if (ShapeUtils.isClockWise(ahole)) {
+            holes[h] = ahole.reverse();
+          }
+        }
+        function mergeOverlappingPoints(points) {
+          const THRESHOLD = 1e-10;
+          const THRESHOLD_SQ = THRESHOLD * THRESHOLD;
+          let prevPos = points[0];
+          for (let i = 1; i <= points.length; i++) {
+            const currentIndex = i % points.length;
+            const currentPos = points[currentIndex];
+            const dx = currentPos.x - prevPos.x;
+            const dy = currentPos.y - prevPos.y;
+            const distSq = dx * dx + dy * dy;
+            const scalingFactorSqrt = Math.max(
+              Math.abs(currentPos.x),
+              Math.abs(currentPos.y),
+              Math.abs(prevPos.x),
+              Math.abs(prevPos.y)
+            );
+            const thresholdSqScaled = THRESHOLD_SQ * scalingFactorSqrt * scalingFactorSqrt;
+            if (distSq <= thresholdSqScaled) {
+              points.splice(currentIndex, 1);
+              i--;
+              continue;
+            }
+            prevPos = currentPos;
+          }
+        }
+        mergeOverlappingPoints(vertices);
+        holes.forEach(mergeOverlappingPoints);
+        const numHoles = holes.length;
+        const contour = vertices;
+        for (let h = 0; h < numHoles; h++) {
+          const ahole = holes[h];
+          vertices = vertices.concat(ahole);
+        }
+        function scalePt2(pt, vec, size) {
+          if (!vec) error("ExtrudeGeometry: vec does not exist");
+          return pt.clone().addScaledVector(vec, size);
+        }
+        const vlen = vertices.length;
+        function getBevelVec(inPt, inPrev, inNext) {
+          let v_trans_x, v_trans_y, shrink_by;
+          const v_prev_x = inPt.x - inPrev.x, v_prev_y = inPt.y - inPrev.y;
+          const v_next_x = inNext.x - inPt.x, v_next_y = inNext.y - inPt.y;
+          const v_prev_lensq = v_prev_x * v_prev_x + v_prev_y * v_prev_y;
+          const collinear0 = v_prev_x * v_next_y - v_prev_y * v_next_x;
+          if (Math.abs(collinear0) > Number.EPSILON) {
+            const v_prev_len = Math.sqrt(v_prev_lensq);
+            const v_next_len = Math.sqrt(v_next_x * v_next_x + v_next_y * v_next_y);
+            const ptPrevShift_x = inPrev.x - v_prev_y / v_prev_len;
+            const ptPrevShift_y = inPrev.y + v_prev_x / v_prev_len;
+            const ptNextShift_x = inNext.x - v_next_y / v_next_len;
+            const ptNextShift_y = inNext.y + v_next_x / v_next_len;
+            const sf = ((ptNextShift_x - ptPrevShift_x) * v_next_y - (ptNextShift_y - ptPrevShift_y) * v_next_x) / (v_prev_x * v_next_y - v_prev_y * v_next_x);
+            v_trans_x = ptPrevShift_x + v_prev_x * sf - inPt.x;
+            v_trans_y = ptPrevShift_y + v_prev_y * sf - inPt.y;
+            const v_trans_lensq = v_trans_x * v_trans_x + v_trans_y * v_trans_y;
+            if (v_trans_lensq <= 2) {
+              return new Vector2(v_trans_x, v_trans_y);
+            } else {
+              shrink_by = Math.sqrt(v_trans_lensq / 2);
+            }
+          } else {
+            let direction_eq = false;
+            if (v_prev_x > Number.EPSILON) {
+              if (v_next_x > Number.EPSILON) {
+                direction_eq = true;
+              }
+            } else {
+              if (v_prev_x < -Number.EPSILON) {
+                if (v_next_x < -Number.EPSILON) {
+                  direction_eq = true;
+                }
+              } else {
+                if (Math.sign(v_prev_y) === Math.sign(v_next_y)) {
+                  direction_eq = true;
+                }
+              }
+            }
+            if (direction_eq) {
+              v_trans_x = -v_prev_y;
+              v_trans_y = v_prev_x;
+              shrink_by = Math.sqrt(v_prev_lensq);
+            } else {
+              v_trans_x = v_prev_x;
+              v_trans_y = v_prev_y;
+              shrink_by = Math.sqrt(v_prev_lensq / 2);
+            }
+          }
+          return new Vector2(v_trans_x / shrink_by, v_trans_y / shrink_by);
+        }
+        const contourMovements = [];
+        for (let i = 0, il = contour.length, j = il - 1, k = i + 1; i < il; i++, j++, k++) {
+          if (j === il) j = 0;
+          if (k === il) k = 0;
+          contourMovements[i] = getBevelVec(contour[i], contour[j], contour[k]);
+        }
+        const holesMovements = [];
+        let oneHoleMovements, verticesMovements = contourMovements.concat();
+        for (let h = 0, hl = numHoles; h < hl; h++) {
+          const ahole = holes[h];
+          oneHoleMovements = [];
+          for (let i = 0, il = ahole.length, j = il - 1, k = i + 1; i < il; i++, j++, k++) {
+            if (j === il) j = 0;
+            if (k === il) k = 0;
+            oneHoleMovements[i] = getBevelVec(ahole[i], ahole[j], ahole[k]);
+          }
+          holesMovements.push(oneHoleMovements);
+          verticesMovements = verticesMovements.concat(oneHoleMovements);
+        }
+        let faces;
+        if (bevelSegments === 0) {
+          faces = ShapeUtils.triangulateShape(contour, holes);
+        } else {
+          const contractedContourVertices = [];
+          const expandedHoleVertices = [];
+          for (let b = 0; b < bevelSegments; b++) {
+            const t = b / bevelSegments;
+            const z = bevelThickness * Math.cos(t * Math.PI / 2);
+            const bs2 = bevelSize * Math.sin(t * Math.PI / 2) + bevelOffset;
+            for (let i = 0, il = contour.length; i < il; i++) {
+              const vert = scalePt2(contour[i], contourMovements[i], bs2);
+              v(vert.x, vert.y, -z);
+              if (t === 0) contractedContourVertices.push(vert);
+            }
+            for (let h = 0, hl = numHoles; h < hl; h++) {
+              const ahole = holes[h];
+              oneHoleMovements = holesMovements[h];
+              const oneHoleVertices = [];
+              for (let i = 0, il = ahole.length; i < il; i++) {
+                const vert = scalePt2(ahole[i], oneHoleMovements[i], bs2);
+                v(vert.x, vert.y, -z);
+                if (t === 0) oneHoleVertices.push(vert);
+              }
+              if (t === 0) expandedHoleVertices.push(oneHoleVertices);
+            }
+          }
+          faces = ShapeUtils.triangulateShape(contractedContourVertices, expandedHoleVertices);
+        }
+        const flen = faces.length;
+        const bs = bevelSize + bevelOffset;
+        for (let i = 0; i < vlen; i++) {
+          const vert = bevelEnabled ? scalePt2(vertices[i], verticesMovements[i], bs) : vertices[i];
+          if (!extrudeByPath) {
+            v(vert.x, vert.y, 0);
+          } else {
+            normal.copy(splineTube.normals[0]).multiplyScalar(vert.x);
+            binormal.copy(splineTube.binormals[0]).multiplyScalar(vert.y);
+            position2.copy(extrudePts[0]).add(normal).add(binormal);
+            v(position2.x, position2.y, position2.z);
+          }
+        }
+        for (let s = 1; s <= steps; s++) {
+          for (let i = 0; i < vlen; i++) {
+            const vert = bevelEnabled ? scalePt2(vertices[i], verticesMovements[i], bs) : vertices[i];
+            if (!extrudeByPath) {
+              v(vert.x, vert.y, depth / steps * s);
+            } else {
+              normal.copy(splineTube.normals[s]).multiplyScalar(vert.x);
+              binormal.copy(splineTube.binormals[s]).multiplyScalar(vert.y);
+              position2.copy(extrudePts[s]).add(normal).add(binormal);
+              v(position2.x, position2.y, position2.z);
+            }
+          }
+        }
+        for (let b = bevelSegments - 1; b >= 0; b--) {
+          const t = b / bevelSegments;
+          const z = bevelThickness * Math.cos(t * Math.PI / 2);
+          const bs2 = bevelSize * Math.sin(t * Math.PI / 2) + bevelOffset;
+          for (let i = 0, il = contour.length; i < il; i++) {
+            const vert = scalePt2(contour[i], contourMovements[i], bs2);
+            v(vert.x, vert.y, depth + z);
+          }
+          for (let h = 0, hl = holes.length; h < hl; h++) {
+            const ahole = holes[h];
+            oneHoleMovements = holesMovements[h];
+            for (let i = 0, il = ahole.length; i < il; i++) {
+              const vert = scalePt2(ahole[i], oneHoleMovements[i], bs2);
+              if (!extrudeByPath) {
+                v(vert.x, vert.y, depth + z);
+              } else {
+                v(vert.x, vert.y + extrudePts[steps - 1].y, extrudePts[steps - 1].x + z);
+              }
+            }
+          }
+        }
+        buildLidFaces();
+        buildSideFaces();
+        function buildLidFaces() {
+          const start = verticesArray.length / 3;
+          if (bevelEnabled) {
+            let layer = 0;
+            let offset = vlen * layer;
+            for (let i = 0; i < flen; i++) {
+              const face = faces[i];
+              f3(face[2] + offset, face[1] + offset, face[0] + offset);
+            }
+            layer = steps + bevelSegments * 2;
+            offset = vlen * layer;
+            for (let i = 0; i < flen; i++) {
+              const face = faces[i];
+              f3(face[0] + offset, face[1] + offset, face[2] + offset);
+            }
+          } else {
+            for (let i = 0; i < flen; i++) {
+              const face = faces[i];
+              f3(face[2], face[1], face[0]);
+            }
+            for (let i = 0; i < flen; i++) {
+              const face = faces[i];
+              f3(face[0] + vlen * steps, face[1] + vlen * steps, face[2] + vlen * steps);
+            }
+          }
+          scope.addGroup(start, verticesArray.length / 3 - start, 0);
+        }
+        function buildSideFaces() {
+          const start = verticesArray.length / 3;
+          let layeroffset = 0;
+          sidewalls(contour, layeroffset);
+          layeroffset += contour.length;
+          for (let h = 0, hl = holes.length; h < hl; h++) {
+            const ahole = holes[h];
+            sidewalls(ahole, layeroffset);
+            layeroffset += ahole.length;
+          }
+          scope.addGroup(start, verticesArray.length / 3 - start, 1);
+        }
+        function sidewalls(contour2, layeroffset) {
+          let i = contour2.length;
+          while (--i >= 0) {
+            const j = i;
+            let k = i - 1;
+            if (k < 0) k = contour2.length - 1;
+            for (let s = 0, sl = steps + bevelSegments * 2; s < sl; s++) {
+              const slen1 = vlen * s;
+              const slen2 = vlen * (s + 1);
+              const a = layeroffset + j + slen1, b = layeroffset + k + slen1, c = layeroffset + k + slen2, d = layeroffset + j + slen2;
+              f4(a, b, c, d);
+            }
+          }
+        }
+        function v(x, y, z) {
+          placeholder.push(x);
+          placeholder.push(y);
+          placeholder.push(z);
+        }
+        function f3(a, b, c) {
+          addVertex(a);
+          addVertex(b);
+          addVertex(c);
+          const nextIndex = verticesArray.length / 3;
+          const uvs = uvgen.generateTopUV(scope, verticesArray, nextIndex - 3, nextIndex - 2, nextIndex - 1);
+          addUV(uvs[0]);
+          addUV(uvs[1]);
+          addUV(uvs[2]);
+        }
+        function f4(a, b, c, d) {
+          addVertex(a);
+          addVertex(b);
+          addVertex(d);
+          addVertex(b);
+          addVertex(c);
+          addVertex(d);
+          const nextIndex = verticesArray.length / 3;
+          const uvs = uvgen.generateSideWallUV(scope, verticesArray, nextIndex - 6, nextIndex - 3, nextIndex - 2, nextIndex - 1);
+          addUV(uvs[0]);
+          addUV(uvs[1]);
+          addUV(uvs[3]);
+          addUV(uvs[1]);
+          addUV(uvs[2]);
+          addUV(uvs[3]);
+        }
+        function addVertex(index) {
+          verticesArray.push(placeholder[index * 3 + 0]);
+          verticesArray.push(placeholder[index * 3 + 1]);
+          verticesArray.push(placeholder[index * 3 + 2]);
+        }
+        function addUV(vector2) {
+          uvArray.push(vector2.x);
+          uvArray.push(vector2.y);
+        }
+      }
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    toJSON() {
+      const data = super.toJSON();
+      const shapes = this.parameters.shapes;
+      const options = this.parameters.options;
+      return toJSON$1(shapes, options, data);
+    }
+    /**
+     * Factory method for creating an instance of this class from the given
+     * JSON object.
+     *
+     * @param {Object} data - A JSON object representing the serialized geometry.
+     * @param {Array<Shape>} shapes - An array of shapes.
+     * @return {ExtrudeGeometry} A new instance.
+     */
+    static fromJSON(data, shapes) {
+      const geometryShapes = [];
+      for (let j = 0, jl = data.shapes.length; j < jl; j++) {
+        const shape = shapes[data.shapes[j]];
+        geometryShapes.push(shape);
+      }
+      const extrudePath = data.options.extrudePath;
+      if (extrudePath !== void 0) {
+        data.options.extrudePath = new Curves[extrudePath.type]().fromJSON(extrudePath);
+      }
+      return new _ExtrudeGeometry(geometryShapes, data.options);
+    }
+  };
+  var WorldUVGenerator = {
+    generateTopUV: function(geometry, vertices, indexA, indexB, indexC) {
+      const a_x = vertices[indexA * 3];
+      const a_y = vertices[indexA * 3 + 1];
+      const b_x = vertices[indexB * 3];
+      const b_y = vertices[indexB * 3 + 1];
+      const c_x = vertices[indexC * 3];
+      const c_y = vertices[indexC * 3 + 1];
+      return [
+        new Vector2(a_x, a_y),
+        new Vector2(b_x, b_y),
+        new Vector2(c_x, c_y)
+      ];
+    },
+    generateSideWallUV: function(geometry, vertices, indexA, indexB, indexC, indexD) {
+      const a_x = vertices[indexA * 3];
+      const a_y = vertices[indexA * 3 + 1];
+      const a_z = vertices[indexA * 3 + 2];
+      const b_x = vertices[indexB * 3];
+      const b_y = vertices[indexB * 3 + 1];
+      const b_z = vertices[indexB * 3 + 2];
+      const c_x = vertices[indexC * 3];
+      const c_y = vertices[indexC * 3 + 1];
+      const c_z = vertices[indexC * 3 + 2];
+      const d_x = vertices[indexD * 3];
+      const d_y = vertices[indexD * 3 + 1];
+      const d_z = vertices[indexD * 3 + 2];
+      if (Math.abs(a_y - b_y) < Math.abs(a_x - b_x)) {
+        return [
+          new Vector2(a_x, 1 - a_z),
+          new Vector2(b_x, 1 - b_z),
+          new Vector2(c_x, 1 - c_z),
+          new Vector2(d_x, 1 - d_z)
+        ];
+      } else {
+        return [
+          new Vector2(a_y, 1 - a_z),
+          new Vector2(b_y, 1 - b_z),
+          new Vector2(c_y, 1 - c_z),
+          new Vector2(d_y, 1 - d_z)
+        ];
+      }
+    }
+  };
+  function toJSON$1(shapes, options, data) {
+    data.shapes = [];
+    if (Array.isArray(shapes)) {
+      for (let i = 0, l = shapes.length; i < l; i++) {
+        const shape = shapes[i];
+        data.shapes.push(shape.uuid);
+      }
+    } else {
+      data.shapes.push(shapes.uuid);
+    }
+    data.options = Object.assign({}, options);
+    if (options.extrudePath !== void 0) data.options.extrudePath = options.extrudePath.toJSON();
+    return data;
+  }
   var IcosahedronGeometry = class _IcosahedronGeometry extends PolyhedronGeometry {
     /**
      * Constructs a new icosahedron geometry.
@@ -16865,6 +18247,87 @@ html,body{margin:0;height:100%;background:#12181b;overflow:hidden;overscroll-beh
      */
     static fromJSON(data) {
       return new _SphereGeometry(data.radius, data.widthSegments, data.heightSegments, data.phiStart, data.phiLength, data.thetaStart, data.thetaLength);
+    }
+  };
+  var TorusGeometry = class _TorusGeometry extends BufferGeometry {
+    /**
+     * Constructs a new torus geometry.
+     *
+     * @param {number} [radius=1] - Radius of the torus, from the center of the torus to the center of the tube.
+     * @param {number} [tube=0.4] - Radius of the tube. Must be smaller than `radius`.
+     * @param {number} [radialSegments=12] - The number of radial segments.
+     * @param {number} [tubularSegments=48] - The number of tubular segments.
+     * @param {number} [arc=Math.PI*2] - Central angle in radians.
+     * @param {number} [thetaStart=0] - Start angle of the sweep around the tube's cross-section, in radians.
+     * @param {number} [thetaLength=Math.PI*2] - Central angle of the sweep around the tube's cross-section, in radians.
+     * The default value results in a closed tube.
+     */
+    constructor(radius = 1, tube = 0.4, radialSegments = 12, tubularSegments = 48, arc = Math.PI * 2, thetaStart = 0, thetaLength = Math.PI * 2) {
+      super();
+      this.type = "TorusGeometry";
+      this.parameters = {
+        radius,
+        tube,
+        radialSegments,
+        tubularSegments,
+        arc,
+        thetaStart,
+        thetaLength
+      };
+      radialSegments = Math.floor(radialSegments);
+      tubularSegments = Math.floor(tubularSegments);
+      const indices = [];
+      const vertices = [];
+      const normals = [];
+      const uvs = [];
+      const center = new Vector3();
+      const vertex2 = new Vector3();
+      const normal = new Vector3();
+      for (let j = 0; j <= radialSegments; j++) {
+        const v = thetaStart + j / radialSegments * thetaLength;
+        for (let i = 0; i <= tubularSegments; i++) {
+          const u = i / tubularSegments * arc;
+          vertex2.x = (radius + tube * Math.cos(v)) * Math.cos(u);
+          vertex2.y = (radius + tube * Math.cos(v)) * Math.sin(u);
+          vertex2.z = tube * Math.sin(v);
+          vertices.push(vertex2.x, vertex2.y, vertex2.z);
+          center.x = radius * Math.cos(u);
+          center.y = radius * Math.sin(u);
+          normal.subVectors(vertex2, center).normalize();
+          normals.push(normal.x, normal.y, normal.z);
+          uvs.push(i / tubularSegments);
+          uvs.push(j / radialSegments);
+        }
+      }
+      for (let j = 1; j <= radialSegments; j++) {
+        for (let i = 1; i <= tubularSegments; i++) {
+          const a = (tubularSegments + 1) * j + i - 1;
+          const b = (tubularSegments + 1) * (j - 1) + i - 1;
+          const c = (tubularSegments + 1) * (j - 1) + i;
+          const d = (tubularSegments + 1) * j + i;
+          indices.push(a, b, d);
+          indices.push(b, c, d);
+        }
+      }
+      this.setIndex(indices);
+      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+      this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+    }
+    copy(source) {
+      super.copy(source);
+      this.parameters = Object.assign({}, source.parameters);
+      return this;
+    }
+    /**
+     * Factory method for creating an instance of this class from the given
+     * JSON object.
+     *
+     * @param {Object} data - A JSON object representing the serialized geometry.
+     * @return {TorusGeometry} A new instance.
+     */
+    static fromJSON(data) {
+      return new _TorusGeometry(data.radius, data.tube, data.radialSegments, data.tubularSegments, data.arc, data.thetaStart, data.thetaLength);
     }
   };
   var TubeGeometry = class _TubeGeometry extends BufferGeometry {
@@ -32625,7 +34088,7 @@ void main() {
   }
   function jogo(ctx2) {
     const vazio2 = { modo: "livre", evento: null, contagem: 0, posicao: 1, total: 1, tempo: 0, volta: 0, voltas: 0, checkpoint: null, progresso: 0, resultado: null, drift: { ativo: false, angulo: 0, pontos: 0, total: 0 }, faixa: "calmaria", multiplicador: 1, tempestade: { x: 0, z: -2e4, rumo: 0, distancia: 2e4, largura: 12e3 }, objetivo: null, fala: null, rivais: [] };
-    const perfil = { dinheiro: 0, reputacao: 0, carroAtual: INICIAL, carros: { [INICIAL]: { cor: null, acabamento: "solido", rodas: 0, composto: "comum", melhorias: {} } }, contratos: [], feitos: [], estatisticas: {} };
+    const perfil2 = { dinheiro: 0, reputacao: 0, carroAtual: INICIAL, carros: { [INICIAL]: { cor: null, acabamento: "solido", rodas: 0, composto: "comum", melhorias: {} } }, contratos: [], feitos: [], estatisticas: {} };
     function usarCarro(id) {
       const { fisica: fisica2, carros: carros2, mundo: mundo2 } = ctx2.servicos, j = ctx2.jogador;
       let p = mundo2.pontoInicial();
@@ -32638,11 +34101,11 @@ void main() {
       j.idModelo = id;
       j.idVeiculo = fisica2.criarVeiculo(porId[id], p, p.rumo);
       j.visual = carros2.criarVisual(id, {});
-      perfil.carroAtual = id;
+      perfil2.carroAtual = id;
       ctx2.eventos.emitir("carro-trocado", { idModelo: id });
     }
     const servico = {
-      perfil,
+      perfil: perfil2,
       usarCarro,
       estado: () => vazio2,
       eventosPerto: () => [],
@@ -32672,7 +34135,7 @@ void main() {
       nome: "jogo",
       servico,
       async iniciar() {
-        usarCarro(perfil.carroAtual);
+        usarCarro(perfil2.carroAtual);
         ctx2.eventos.em("acao", (a) => {
           if (a === "reposicionar") servico.reposicionar();
         });
@@ -40291,9 +41754,9 @@ void main() { float d = textureLod(tProf, uPonto, 0.0).r, z = uPlanos.x * uPlano
         }
         case LENCOIS: {
           const t = (x * 0.86 + z * 0.5) / 235 + rA(x / 520, z / 520) * 1.5 + rB(x / 150, z / 150) * 0.22;
-          const f2 = t - Math.floor(t), perfil = f2 < 0.74 ? suave(0, 0.74, f2) : 1 - suave(0.74, 1, f2);
+          const f2 = t - Math.floor(t), perfil2 = f2 < 0.74 ? suave(0, 0.74, f2) : 1 - suave(0.74, 1, f2);
           const vulto = 0.35 + 0.9 * suave(-0.4, 0.4, rC(x / 640, z / 640));
-          return (perfil * 17 * vulto - 7.2) * suave(-14, -4, c);
+          return (perfil2 * 17 * vulto - 7.2) * suave(-14, -4, c);
         }
         case CAFEZAIS:
           return rA(x / 780 + 4, z / 780) * 40 + rC(x / 330, z / 330 + 2) * 13 + crista(rB, x / 1900, z / 1900) * 34 - 14;
@@ -44903,8 +46366,8 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
   var TORTO = [[0, 0], [0.018, -8e-3], [-0.013, 0.014], [9e-3, 0.017], [-0.016, -5e-3]];
   var ALTO2 = 0.2;
   function pilhaDePneus(n, nivel2) {
-    const torno = (perfil, dx, dz, y) => {
-      const g = new LatheGeometry(perfil.map(([r, h]) => new Vector2(r, h)), n), p = g.attributes.position, uv = g.attributes.uv;
+    const torno = (perfil2, dx, dz, y) => {
+      const g = new LatheGeometry(perfil2.map(([r, h]) => new Vector2(r, h)), n), p = g.attributes.position, uv = g.attributes.uv;
       for (let k = 0; k < p.count; k++) uv.setXY(k, p.getX(k), p.getZ(k));
       return g.translate(dx, y, dz);
     };
@@ -45468,6 +46931,243 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     };
   }
 
+  // src/mundo/diversao.js
+  var SOBE2 = 12;
+  var DESCE2 = 6;
+  var ALTO3 = 1.7;
+  var MEIA = 1.8;
+  var BEIRA = 0.8;
+  var perfil = (u) => u <= 0 || u >= SOBE2 + DESCE2 ? 0 : u < SOBE2 ? ALTO3 * Math.pow(u / SOBE2, 1.45) : ALTO3 * (1 - (u - SOBE2) / DESCE2);
+  function pintar(l, a, fn) {
+    const c = document.createElement("canvas");
+    c.width = l;
+    c.height = a;
+    fn(c.getContext("2d"), l, a);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+  function malhaDaRampa() {
+    const p = [], uv = [], ix = [], N3 = 18, L = SOBE2 + DESCE2;
+    for (let k = 0; k <= N3; k++) {
+      const u = k / N3 * L, h = perfil(u);
+      [[-MEIA - BEIRA, -0.35], [-MEIA, h + 0.02], [MEIA, h + 0.02], [MEIA + BEIRA, -0.35]].forEach(([x, y], q) => {
+        p.push(x, y, u);
+        uv.push([0, 0.12, 0.88, 1][q], u / 6);
+      });
+    }
+    for (let k = 0; k < N3; k++) for (let q = 0; q < 3; q++) {
+      const a = k * 4 + q;
+      ix.push(a, a + 4, a + 1, a + 1, a + 4, a + 5);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(p, 3));
+    g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+    g.setIndex(ix);
+    g.computeVertexNormals();
+    const mapa = pintar(256, 512, (c, l, a) => {
+      for (let k = 0; k < 16; k++) {
+        c.fillStyle = `hsl(29 34% ${34 + k * 7 % 11}%)`;
+        c.fillRect(0, k * 32, l, 31);
+        c.fillStyle = "#2b2018";
+        c.fillRect(0, k * 32 + 30, l, 2);
+      }
+      c.strokeStyle = "#f2b01e";
+      c.lineWidth = 26;
+      for (const y of [150, 330, 510]) {
+        c.beginPath();
+        c.moveTo(52, y - 70);
+        c.lineTo(l / 2, y);
+        c.lineTo(l - 52, y - 70);
+        c.stroke();
+      }
+      c.fillStyle = "#c8321f";
+      c.fillRect(0, 0, 30, a);
+      c.fillRect(l - 30, 0, 30, a);
+      c.fillStyle = "#ece6d8";
+      for (let k = 0; k < 8; k++) {
+        c.fillRect(0, k * 64, 30, 32);
+        c.fillRect(l - 30, k * 64, 30, 32);
+      }
+    });
+    mapa.wrapT = RepeatWrapping;
+    return [g, new MeshStandardMaterial({ map: mapa, roughness: 0.82, side: DoubleSide })];
+  }
+  function modeloDoFoodTruck() {
+    const partes2 = /* @__PURE__ */ new Map(), M = (cor2, r = 0.6, m = 0, mais = {}) => new MeshStandardMaterial({ color: cor2, roughness: r, metalness: m, ...mais });
+    const por = (mat2, g, x, y, z, rx = 0, ry = 0, rz = 0) => {
+      g = g.index ? g.toNonIndexed() : g;
+      g.rotateX(rx);
+      g.rotateY(ry);
+      g.rotateZ(rz);
+      g.translate(x, y, z);
+      if (!partes2.has(mat2)) partes2.set(mat2, []);
+      partes2.get(mat2).push(g);
+    };
+    const cx = (a2, b2, c) => new BoxGeometry(a2, b2, c), cil3 = (r, h, n = 24) => new CylinderGeometry(r, r, h, n);
+    const bau = (l, a2, comp, r) => {
+      const s = new Shape(), x = l / 2, y = a2 / 2;
+      s.moveTo(-x + r, -y);
+      s.lineTo(x - r, -y);
+      s.quadraticCurveTo(x, -y, x, -y + r);
+      s.lineTo(x, y - r);
+      s.quadraticCurveTo(x, y, x - r, y);
+      s.lineTo(-x + r, y);
+      s.quadraticCurveTo(-x, y, -x, y - r);
+      s.lineTo(-x, -y + r);
+      s.quadraticCurveTo(-x, -y, -x + r, -y);
+      const g = new ExtrudeGeometry(s, { depth: comp - 0.12, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 3, curveSegments: 6 });
+      g.translate(0, 0, -(comp - 0.12) / 2);
+      return g;
+    };
+    const teal = M("#1f7f86", 0.32, 0.1), creme = M("#efe3c8", 0.4), cromo = M("#c9cdd0", 0.22, 0.9), preto = M("#17181a", 0.85), vidro = M("#1a2328", 0.08, 0.3), dentro3 = M("#ffdfa6", 0.8, 0, { emissive: "#ffb65a", emissiveIntensity: 0.9 }), lampada = M("#fff2cf", 0.4, 0, { emissive: "#ffd98a", emissiveIntensity: 2.2 }), madeira2 = M("#8a5a33", 0.75), verm = M("#c8321f", 0.5), luz = M("#e9eef0", 0.15, 0.2);
+    por(teal, bau(2.2, 1.15, 5, 0.12), 0, 1.12, 0.5);
+    por(creme, bau(2.2, 1.2, 5, 0.22), 0, 2.25, 0.5);
+    por(cromo, cx(2.3, 0.05, 4.95), 0, 1.68, 0.5);
+    por(teal, bau(2.05, 0.85, 1.3, 0.16), 0, 0.98, -2.55);
+    por(creme, bau(1.95, 0.85, 0.95, 0.2), 0, 1.75, -2.35);
+    por(vidro, cx(1.62, 0.56, 0.04), 0, 1.8, -2.86);
+    for (const s of [-1, 1]) {
+      por(vidro, cx(0.04, 0.5, 0.62), s * 1.02, 1.8, -2.4);
+      por(luz, cil3(0.15, 0.06), s * 0.72, 1.02, -3.24, Math.PI / 2);
+      por(cromo, cil3(0.18, 0.04), s * 0.72, 1.02, -3.22, Math.PI / 2);
+      por(verm, cx(0.16, 0.3, 0.05), s * 0.9, 1, 3.06);
+      por(preto, cx(0.08, 0.26, 0.14), s * 1.2, 1.75, -2.75);
+    }
+    por(cromo, cx(2.15, 0.16, 0.14), 0, 0.6, -3.25);
+    por(cromo, cx(2.2, 0.16, 0.12), 0, 0.6, 3.1);
+    for (let k = 0; k < 5; k++) por(cromo, cx(0.95, 0.03, 0.05), 0, 0.86 + k * 0.08, -3.24);
+    for (const s of [-1, 1]) for (const z of [-2.35, 1.7]) {
+      por(preto, new TorusGeometry(0.3, 0.12, 14, 32), s * 0.98, 0.42, z, 0, Math.PI / 2);
+      por(cromo, cil3(0.24, 0.16), s * 1, 0.42, z, 0, 0, Math.PI / 2);
+      por(preto, cil3(0.5, 0.03, 28), s * 1.105, 0.5, z, 0, 0, Math.PI / 2);
+    }
+    por(preto, cx(0.05, 1.02, 2.9), 1.12, 2.2, 0.6);
+    por(dentro3, cx(0.05, 0.86, 2.72), 1.135, 2.2, 0.6);
+    por(cromo, cx(0.45, 0.05, 3), 1.32, 1.7, 0.6);
+    for (let k = 0; k < 4; k++) {
+      por(k % 2 ? verm : M("#e0b23a", 0.5), cil3(0.035, 0.2, 12), 1.38, 1.82, -0.5 + k * 0.12);
+    }
+    por(cromo, cx(0.06, 0.4, 0.55), 1.17, 1.93, 1.3);
+    por(preto, cx(0.06, 0.3, 0.4), 1.17, 2.4, 0.1);
+    for (let k = 0; k < 10; k++) por(k % 2 ? creme : verm, cx(1.15, 0.035, 0.31), 1.66, 2.68, -0.8 + k * 0.31, 0, 0, -0.3);
+    for (let k = 0; k < 9; k++) por(lampada, new SphereGeometry(0.055, 10, 8), 2.2, 2.42 - Math.sin(k / 8 * Math.PI) * 0.12, -0.8 + k * 0.35);
+    por(cromo, cx(0.9, 0.3, 0.9), -0.3, 3, 1.8);
+    por(cromo, cil3(0.14, 0.5), 0.3, 3.1, -0.6);
+    for (const z of [-0.4, 0.7, 1.8]) {
+      por(madeira2, cil3(0.19, 0.05), 2.35, 0.72, z);
+      por(preto, cil3(0.03, 0.7, 10), 2.35, 0.36, z);
+      por(preto, cil3(0.17, 0.03), 2.35, 0.02, z);
+    }
+    const placa2 = pintar(1024, 256, (c, l, a2) => {
+      c.fillStyle = "#c8321f";
+      c.fillRect(0, 0, l, a2);
+      c.strokeStyle = "#efe3c8";
+      c.lineWidth = 12;
+      c.strokeRect(16, 16, l - 32, a2 - 32);
+      c.fillStyle = "#fff4dc";
+      c.textAlign = "center";
+      c.font = '900 118px "Sofia Sans Extra Condensed", Impact, sans-serif';
+      c.fillText("LANCHE DO BENÉ", l / 2, 138);
+      c.font = '700 58px "Sofia Sans Extra Condensed", Arial, sans-serif';
+      c.fillText("PASTEL   X-TUDO   CALDO DE CANA", l / 2, 212);
+    });
+    const letreiro2 = new MeshStandardMaterial({ map: placa2, roughness: 0.5, emissive: "#ffffff", emissiveMap: placa2, emissiveIntensity: 0.25 }), a = new PlaneGeometry(3.2, 0.8), b = new PlaneGeometry(3.2, 0.8);
+    por(letreiro2, a, 0.25, 3.3, 0.6, 0, Math.PI / 2);
+    por(letreiro2, b, 0.2, 3.3, 0.6, 0, -Math.PI / 2);
+    return [...partes2].map(([m, gs]) => [mergeGeometries(gs), m]);
+  }
+  function criarDiversao(ctx2, ger, raiz, colisores) {
+    const S = ger.vias.semente ?? 7, celulas2 = /* @__PURE__ */ new Map(), s = {};
+    let rampa = null, carro = null;
+    function mesclar2(partes2, nomes) {
+      const g = new Group();
+      g.name = nomes;
+      for (const [geo, mat2] of partes2) {
+        const m = new Mesh(geo, mat2);
+        m.castShadow = m.receiveShadow = true;
+        g.add(m);
+      }
+      return g;
+    }
+    function entrar(c) {
+      const o = { rampas: [], ms: [] };
+      celulas2.set(c, o);
+      let truck = false;
+      (c.bracos ?? []).forEach((b, q) => {
+        if (b.tipo === "circuito" || b.tipo === "acesso" || b.vila || !(b.n * b.passo > 150)) return;
+        const sorte = (n) => hash2(c.i * 8 + q, c.j * 5 + n, S ^ 993), lugar = (f2) => {
+          const k = Math.max(1, Math.min(b.n - 2, Math.floor(b.n * f2))), a = Math.max(0, k - Math.ceil(12 / b.passo)), z = Math.min(b.n, k + Math.ceil(30 / b.passo)), L = Math.hypot(b.x[k + 1] - b.x[k], b.z[k + 1] - b.z[k]) || 1, dx = (b.x[k + 1] - b.x[k]) / L, dz = (b.z[k + 1] - b.z[k]) / L, D2 = Math.hypot(b.x[z] - b.x[a], b.z[z] - b.z[a]) || 1;
+          return { k, dx, dz, reto: dx * (b.x[z] - b.x[a]) / D2 + dz * (b.z[z] - b.z[a]) / D2 };
+        };
+        if (sorte(1) < 0.75) for (let t = 0; t < 4; t++) {
+          const p = lugar(0.25 + 0.5 * sorte(10 + t));
+          if (p.reto < 0.992) continue;
+          const sent = sorte(3) < 0.5 ? 1 : -1, dx = p.dx * sent, dz = p.dz * sent, e = b.largura / 2 - 0.2, x = b.x[p.k] - dz * e, z = b.z[p.k] + dx * e;
+          if (ger.amostrar(x, z, s).ponte) continue;
+          const y = b.y[p.k], y2 = b.y[Math.max(0, Math.min(b.n, p.k + sent * Math.round(18 / b.passo)))], inc = Math.max(-0.12, Math.min(0.12, (y2 - y) / 18));
+          rampa ??= malhaDaRampa();
+          const m = new Mesh(rampa[0], rampa[1]);
+          m.castShadow = m.receiveShadow = true;
+          m.matrixAutoUpdate = false;
+          m.matrix.makeBasis(new Vector3(dz, 0, -dx), new Vector3(0, 1, 0), new Vector3(dx, inc, dz)).setPosition(x, y, z);
+          raiz.add(m);
+          m.updateMatrixWorld(true);
+          o.ms.push(m);
+          o.rampas.push({ x, y, z, dx, dz, inc });
+          break;
+        }
+        if (!truck && sorte(2) < 0.4) for (let t = 0; t < 4 && !truck; t++) {
+          const p = lugar(0.15 + 0.7 * sorte(20 + t)), lado = sorte(4) < 0.5 ? 1 : -1, e = (b.largura / 2 + 5.2) * lado, x = b.x[p.k] - p.dz * e, z = b.z[p.k] + p.dx * e;
+          if (p.reto < 0.98 || ger.amostrar(x, z, s).ponte || s.ny < 0.985 || Math.abs(s.altura - b.y[p.k]) > 1.2) continue;
+          const y = s.altura, rumo = Math.atan2(-p.dx * lado, p.dz * lado) + 0;
+          carro ??= modeloDoFoodTruck();
+          const m = mesclar2(carro, "foodtruck"), vx = p.dz * lado, vz = -p.dx * lado;
+          m.position.set(x, y, z);
+          m.rotation.y = Math.atan2(-vz, vx);
+          raiz.add(m);
+          o.ms.push(m);
+          colisores.caixa(x, y - 0.3, z, 3.2, 1.15, 3.2, Math.atan2(p.dx, -p.dz), "concreto", c);
+          truck = true;
+          void rumo;
+        }
+      });
+    }
+    return {
+      entrarCelula: entrar,
+      sairCelula(c) {
+        const o = celulas2.get(c);
+        if (o) {
+          for (const m of o.ms) raiz.remove(m);
+          celulas2.delete(c);
+        }
+      },
+      /** Soma a rampa ao chão que a física lê. */
+      chao(x, z, a) {
+        for (const o of celulas2.values()) for (const r of o.rampas) {
+          const px2 = x - r.x, pz2 = z - r.z, u = px2 * r.dx + pz2 * r.dz;
+          if (u <= 0 || u >= SOBE2 + DESCE2) continue;
+          const w = -px2 * r.dz + pz2 * r.dx, lado = Math.abs(w);
+          if (lado >= MEIA + BEIRA) continue;
+          const k = lado <= MEIA ? 1 : 1 - (lado - MEIA) / BEIRA, h = perfil(u), y = r.y + r.inc * u + h * k;
+          if (y <= a.altura) continue;
+          const gu = r.inc + k * (u < SOBE2 ? 1.45 * h / u : -ALTO3 / DESCE2), gw = lado <= MEIA ? 0 : -Math.sign(w) * h / BEIRA, gx = gu * r.dx - gw * r.dz, gz = gu * r.dz + gw * r.dx, m = 1 / Math.sqrt(1 + gx * gx + gz * gz);
+          a.altura = y;
+          a.nx = -gx * m;
+          a.ny = m;
+          a.nz = -gz * m;
+          a.tipo = 0;
+          a.trilha = 0;
+          a.zebra = 0;
+        }
+        return a;
+      },
+      lista: () => [...celulas2.values()].flatMap((o) => o.rampas),
+      trucks: () => [...celulas2.values()].flatMap((o) => o.ms.filter((m) => m.name === "foodtruck").map((m) => ({ x: m.position.x, y: m.position.y, z: m.position.z, r: m.rotation.y })))
+    };
+  }
+
   // src/mundo/index.js
   var ALCANCE2 = { baixo: 3e3, medio: 4500, alto: 6e3, ultra: 1e4, celular: 2600 };
   function criar6(ctx2) {
@@ -45475,11 +47175,12 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     const escaneados = abrirEscaneados();
     const raiz = new Group();
     raiz.name = "mundo";
-    let fila = null, terreno = null, vegetacao = null, obras = null, mar2 = null, biomaAtual = -1, contador = 0;
+    let fila = null, terreno = null, vegetacao = null, obras = null, diversao = null, mar2 = null, biomaAtual = -1, contador = 0;
     const pesosServico = new Float32Array(8), bioma = { id: 0, nome: NOMES_BIOMA[0], pesos: pesosServico }, foco = { x: 0, z: 0, vx: 0, vz: 0 };
     const servico = {
       amostrar(x, z, s) {
         ger.amostrar(x, z, s);
+        diversao?.chao(x, z, s);
         s.molhado = ctx2.clima.molhado * (s.trilha ? 0.82 : 1);
         return s;
       },
@@ -45542,8 +47243,10 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         terreno = criarTerreno(ctx2, ger, fila, raiz);
         vegetacao = criarVegetacao(ctx2, ger, fila, raiz, colisores);
         obras = criarObras(ctx2, ger, raiz, colisores, consulta);
-        terreno.aoEntrarCelula.push(colisores.entrarCelula, obras.entrarCelula);
-        terreno.aoSairCelula.push(colisores.tirar, obras.sairCelula);
+        diversao = criarDiversao(ctx2, ger, raiz, colisores);
+        servico.diversao = diversao;
+        terreno.aoEntrarCelula.push(colisores.entrarCelula, obras.entrarCelula, diversao.entrarCelula);
+        terreno.aoSairCelula.push(colisores.tirar, obras.sairCelula, diversao.sairCelula);
         terreno.definirAlcance(ALCANCE2[ctx2.config.preset] ?? 6e3);
         vegetacao.aplicarPreset(ctx2.config.preset);
         mar2 = new Mesh(new PlaneGeometry(26e3, 26e3, 96, 96).rotateX(-Math.PI / 2), ctx2.servicos.materiais.agua());
@@ -49011,23 +50714,23 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     for (let n = 0; n < Math.min(3, melhorias?.[tipo] | 0); n++) v += Math.round(Math.max(preco, 6e3) * custo * [1, 1.7, 2.8][n] / 50) * 50;
     return s + v;
   }, 0);
-  function aposentar(perfil, carroNovo2) {
+  function aposentar(perfil2, carroNovo2) {
     const volta = { ids: [], valor: 0 };
-    if (!perfil || typeof perfil !== "object") return volta;
-    perfil.carros = perfil.carros && typeof perfil.carros === "object" ? { ...perfil.carros } : {};
-    for (const id of Object.keys(perfil.carros)) {
+    if (!perfil2 || typeof perfil2 !== "object") return volta;
+    perfil2.carros = perfil2.carros && typeof perfil2.carros === "object" ? { ...perfil2.carros } : {};
+    for (const id of Object.keys(perfil2.carros)) {
       if (!(id in PRECOS)) continue;
       volta.ids.push(id);
-      volta.valor += PRECOS[id] + pagoEm(PRECOS[id], perfil.carros[id]?.melhorias);
-      delete perfil.carros[id];
+      volta.valor += PRECOS[id] + pagoEm(PRECOS[id], perfil2.carros[id]?.melhorias);
+      delete perfil2.carros[id];
     }
     if (volta.ids.length) {
-      perfil.dinheiro = Math.max(0, Number(perfil.dinheiro) || 0) + volta.valor;
-      perfil.devolvido = { ids: [...perfil.devolvido?.ids ?? [], ...volta.ids], valor: (perfil.devolvido?.valor || 0) + volta.valor, avisar: true };
+      perfil2.dinheiro = Math.max(0, Number(perfil2.dinheiro) || 0) + volta.valor;
+      perfil2.devolvido = { ids: [...perfil2.devolvido?.ids ?? [], ...volta.ids], valor: (perfil2.devolvido?.valor || 0) + volta.valor, avisar: true };
     }
-    if (!porId[perfil.carroAtual] || !perfil.carros[perfil.carroAtual]) {
-      perfil.carros[INICIAL] ??= carroNovo2(INICIAL);
-      perfil.carroAtual = INICIAL;
+    if (!porId[perfil2.carroAtual] || !perfil2.carros[perfil2.carroAtual]) {
+      perfil2.carros[INICIAL] ??= carroNovo2(INICIAL);
+      perfil2.carroAtual = INICIAL;
     }
     return volta;
   }
@@ -49044,13 +50747,13 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
   var PERTO4 = 900;
   var PAGA = Object.freeze({ drift: [300, 700, 1500], radar: [200, 400, 900], melhora: 60 });
   var ordenar = (a, b) => a.distancia - b.distancia;
-  function criarDesafios(ctx2, { perfil, ganhar, drift, pedir: pedir2, nomear = (d) => d.id }) {
+  function criarDesafios(ctx2, { perfil: perfil2, ganhar, drift, pedir: pedir2, nomear = (d) => d.id }) {
     const todos = /* @__PURE__ */ new Map(), pedidas = /* @__PURE__ */ new Set(), perto = [], lista = [];
     let versao = 0, ci = NaN, cj = NaN, tique = 0, corrida = null, foraT = 0, paradoT = 0, semente = 0;
     const placar = { tipo: "", nome: "", fase: "nada", valor: 0, metas: null, estrelas: 0, melhor: 0, falta: 0, ganho: 0, recorde: false, ate: 0, motivo: "" };
-    const meus = () => perfil.desafios && typeof perfil.desafios === "object" ? perfil.desafios : perfil.desafios = {};
+    const meus = () => perfil2.desafios && typeof perfil2.desafios === "object" ? perfil2.desafios : perfil2.desafios = {};
     const melhorDe = (id) => {
-      const v = Number(perfil.desafios?.[id]?.[0]);
+      const v = Number(perfil2.desafios?.[id]?.[0]);
       return Number.isFinite(v) && v > 0 ? v : 0;
     };
     const estrelas2 = (d) => estrelasDe(melhorDe(d.id), d.metas);
@@ -49235,11 +50938,11 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       },
       resumo() {
         const r = { drift: { feitos: 0, estrelas: 0 }, radar: { feitos: 0, estrelas: 0 } };
-        for (const id in perfil.desafios ?? {}) {
+        for (const id in perfil2.desafios ?? {}) {
           if (!melhorDe(id)) continue;
           const t = r[id[0] === "r" ? "radar" : "drift"];
           t.feitos++;
-          t.estrelas += Math.min(3, perfil.desafios[id][1] | 0);
+          t.estrelas += Math.min(3, perfil2.desafios[id][1] | 0);
         }
         return r;
       }
@@ -49944,7 +51647,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         DS[n] = ds;
         ATE[n] = ate;
         const io = o.indice(o.i), torce = Math.abs(o.frente.x * r.tz[io] - o.frente.z * r.tx[io]);
-        MEIA[n] = o.meiaL + (o.meioC - o.meiaL) * torce;
+        MEIA2[n] = o.meiaL + (o.meioC - o.meiaL) * torce;
         FUT[n++] = o.futuro(Math.abs(ds) < 7 ? passo : 0, meia);
         if (n === PERTO5.length) break;
       }
@@ -49960,13 +51663,13 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
             const m = q - 2 >> 1, o = PERTO5[m], ds = DS[m];
             if (ds < -7) continue;
             const lado = q & 1 ? 1 : -1, perto = Math.abs(ds) < 7;
-            cand = (perto ? FUT[m] : o.lateral) + lado * (this.meiaL + MEIA[m] + (o.humano ? 1.3 : o.rua ? 0.8 : 0.6)) - (perto ? logo : this.adiante(r.fora, ds));
+            cand = (perto ? FUT[m] : o.lateral) + lado * (this.meiaL + MEIA2[m] + (o.humano ? 1.3 : o.rua ? 0.8 : 0.6)) - (perto ? logo : this.adiante(r.fora, ds));
             if (Math.abs((perto ? logo : this.adiante(r.fora, ds)) + cand) > meia + 0.15) continue;
           }
           const aqui = limitar(linha + cand, -meia, meia), ali = limitar(logo + cand, -meia, meia);
           let custo = Math.abs(cand) * preco + Math.abs(cand - this.desvio) * 0.3 - (q === 1 ? 0.5 : 0);
           for (let m = 0; m < n; m++) {
-            const o = PERTO5[m], ds = DS[m], junto = this.meiaL + MEIA[m] + (o.humano ? 1 : 0.6);
+            const o = PERTO5[m], ds = DS[m], junto = this.meiaL + MEIA2[m] + (o.humano ? 1 : 0.6);
             if (Math.abs(ds) < 7) {
               const vao = Math.abs(ali - FUT[m]), ja = Math.abs(aqui - o.lateral), lado = Math.sign(this.lateral - o.lateral);
               if (vao < junto) custo += 9 * (1.3 - vao / junto);
@@ -49997,7 +51700,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       this.desvio += this.vDesvio * dt;
       const meu = this.futuro(passo, meia);
       for (let m = 0; m < n; m++) {
-        const o = PERTO5[m], ds = DS[m], junto = this.meiaL + MEIA[m] + (o.humano ? 0.6 : 0.2);
+        const o = PERTO5[m], ds = DS[m], junto = this.meiaL + MEIA2[m] + (o.humano ? 0.6 : 0.2);
         if (ds < (o.humano ? -1 : 0.6)) continue;
         const vao = Math.abs(o.lateral - this.lateral), depois = Math.abs(FUT[m] - meu);
         if (ds < 5.4) {
@@ -50197,7 +51900,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
   var PERTO5 = new Array(LUGARES).fill(null);
   var DS = new Float64Array(LUGARES);
   var FUT = new Float64Array(LUGARES);
-  var MEIA = new Float64Array(LUGARES);
+  var MEIA2 = new Float64Array(LUGARES);
   var ATE = new Float64Array(LUGARES);
   var NINGUEM = [];
 
@@ -50220,12 +51923,12 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
   var OBJETIVOS = { travessia: "Chegue na frente dos sete", anel: "Complete as voltas na frente", poeira: "Faça o percurso no menor tempo", fuga: "Chegue antes da chuva" };
   var FOLGA_OLHO = { facil: 2.2, normal: 1.8, dificil: 1.35 };
   var milhar = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
-  function criarEventos(ctx2, { tempestade, perfil, dizer, texto, ganhar, aoTerminar, derrapagem }) {
+  function criarEventos(ctx2, { tempestade, perfil: perfil2, dizer, texto, ganhar, aoTerminar, derrapagem }) {
     const ofertas = /* @__PURE__ */ new Map(), vistas = /* @__PURE__ */ new Set(), pilotos = [], visuais = /* @__PURE__ */ new Map(), estado = { modo: "livre", evento: null, contagem: 0, posicao: 1, total: 1, tempo: 0, volta: 0, voltas: 0, checkpoint: null, progresso: 0, resultado: null, objetivo: null, instrucao: null, rivais: [], aviso: null, punicao: 0, leituras: 0, totalLeituras: 0, restam: 0, giroBom: false };
     const marca = { x: 0, z: 0, distancia: 0, rumo: 0 };
     let atual2 = null, eu = null, rota = null, linhaMapa = null, sFim = 0, fila = [], espera = 0, quadroN = 0, somaMult = 0, proximoPortao = 0, relogioOferta = 0, contaFuga = 0, sFrente = 0, automatico = false, depoisDosRivais = 0, ultimaContagem = 0, pisa = 0, embalo = 0, foraT = 0, contraT = 0, par = null, faltaOlho = 0;
     const saiu = { em: -1, s: 0, i: 0 }, nuvem3 = { x: 0, z: 0, fx: 0, fz: 0, sobra: 0, q: 0 };
-    const S = () => ctx2.servicos, ficha = () => porId[ctx2.jogador.idModelo], meuCarro = () => perfil.carros[ctx2.jogador.idModelo] ?? {};
+    const S = () => ctx2.servicos, ficha = () => porId[ctx2.jogador.idModelo], meuCarro = () => perfil2.carros[ctx2.jogador.idModelo] ?? {};
     let operario = null, ocupado = false, pedidoN = 0;
     function pedir2(id, tipo, x, z, rumo, h, segundos, extra) {
       if (!operario) {
@@ -50257,13 +51960,13 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     }
     let metaDrift = 0, driftAntes = 0, driftVisto = 0, melhorDrift = 0, semPista = false;
     function provarDrift(r) {
-      ofertas.set("drift", { id: "drift", tipo: "drift", nome: texto("jogo.driftNome", "Serpente"), x: r.x, z: r.z, distancia: 0, recompensa: recompensaBase("drift", r.duracao, nivelDe(perfil.reputacao)), multiplicador: 1, duracao: r.duracao, dificuldade: ctx2.config.dificuldade, voltas: 1, comprimento: r.comprimento, meta: Math.round(r.comprimento * 6 / 500) * 500, recorde: perfil.estatisticas.recordeSerpente | 0, rota: r.linha, pronta: r.pronta });
+      ofertas.set("drift", { id: "drift", tipo: "drift", nome: texto("jogo.driftNome", "Serpente"), x: r.x, z: r.z, distancia: 0, recompensa: recompensaBase("drift", r.duracao, nivelDe(perfil2.reputacao)), multiplicador: 1, duracao: r.duracao, dificuldade: ctx2.config.dificuldade, voltas: 1, comprimento: r.comprimento, meta: Math.round(r.comprimento * 6 / 500) * 500, recorde: perfil2.estatisticas.recordeSerpente | 0, rota: r.linha, pronta: r.pronta });
       listaEm = -1;
     }
     function ofertar(id, r) {
       const nomes = ctx2.textos?.jogo?.nomes?.[r.tipo] ?? NOMES5[r.tipo];
       const op = [].concat(nomes[r.bioma] ?? NOMES5[r.tipo][r.bioma]), usados = new Set([...ofertas].filter(([k]) => k !== id).map(([, o]) => o.nome)), n0 = Math.abs(Math.round(r.x / 700) * 3 + Math.round(r.z / 700)), nome = r.nome ? texto("jogo." + r.nome, r.nome === "serpenteAnel" ? "Voltas na Serpente" : "Descida da Serpente") : op.map((_, k) => op[(n0 + k) % op.length]).find((n) => !usados.has(n)) ?? op[n0 % op.length];
-      return { id, tipo: r.tipo, nome, x: r.x, z: r.z, distancia: 0, recompensa: recompensaBase(r.tipo, r.duracao, nivelDe(perfil.reputacao)), multiplicador: 1, duracao: r.duracao, dificuldade: ctx2.config.dificuldade, voltas: r.voltas, comprimento: r.comprimento, queda: r.queda, estacoes: r.estacoes, rota: r.linha, pronta: r.pronta };
+      return { id, tipo: r.tipo, nome, x: r.x, z: r.z, distancia: 0, recompensa: recompensaBase(r.tipo, r.duracao, nivelDe(perfil2.reputacao)), multiplicador: 1, duracao: r.duracao, dificuldade: ctx2.config.dificuldade, voltas: r.voltas, comprimento: r.comprimento, queda: r.queda, estacoes: r.estacoes, rota: r.linha, pronta: r.pronta };
     }
     function procurar(x, z) {
       if (ocupado) return;
@@ -50353,13 +52056,13 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       if (!o || !ctx2.jogador.idVeiculo) return false;
       limpar();
       atual2 = o;
-      const f2 = ficha(), sorteio2 = sorteador((ctx2.semente ^ Math.round(o.x * 7 + o.z * 13)) + (perfil.estatisticas.eventos | 0));
+      const f2 = ficha(), sorteio2 = sorteador((ctx2.semente ^ Math.round(o.x * 7 + o.z * 13)) + (perfil2.estatisticas.eventos | 0));
       rota = o.pronta;
       linhaMapa = o.rota;
       sFim = rota.fechada ? LINHA + rota.comprimento * o.voltas : rota.comprimento - sobraDe(rota);
       zerar2();
       if (o.online) return iniciarOnline(o, f2, sorteio2);
-      const corrida = o.tipo === "travessia" || o.tipo === "anel" || o.tipo === "descida", rivais = !corrida ? 0 : ctx2.config.preset === "celular" || o.tipo === "descida" ? 4 : 7, total = rivais + 1, minha = !rivais ? 0 : nivelDe(perfil.reputacao) < 2 ? Math.round(rivais * 0.7) : rivais, v = vaga(minha);
+      const corrida = o.tipo === "travessia" || o.tipo === "anel" || o.tipo === "descida", rivais = !corrida ? 0 : ctx2.config.preset === "celular" || o.tipo === "descida" ? 4 : 7, total = rivais + 1, minha = !rivais ? 0 : nivelDe(perfil2.reputacao) < 2 ? Math.round(rivais * 0.7) : rivais, v = vaga(minha);
       S().fisica.reposicionar(ctx2.jogador.idVeiculo, v.x, v.z, v.rumo);
       const m = meuCarro(), composto2 = m.composto ?? f2.composto, maxima = desempenho(f2, { composto: composto2, melhorias: m.melhorias }).maxima;
       eu = new Piloto(ctx2, { id: ctx2.jogador.idVeiculo, ficha: f2, rota, personalidade: "certinho", composto: m.composto, melhorias: m.melhorias, maxima, sorteio: sorteio2, nome: texto("jogo.voce", "Você"), humano: true });
@@ -50388,7 +52091,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       }
       ctx2.eventos.emitir("evento-iniciado", { id: o.id, tipo: o.tipo, nome: o.nome });
       if (o.tipo === "drift") {
-        driftAntes = perfil.estatisticas.drift | 0;
+        driftAntes = perfil2.estatisticas.drift | 0;
         driftVisto = driftAntes;
         melhorDrift = 0;
         metaDrift = o.meta;
@@ -50461,11 +52164,11 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       const r = estado.resultado, vale = r.chegou ? atual2.online.valendo() : 0;
       r.semPremio = !vale;
       r.premio = Math.round(premioDe(atual2.recompensa, r.posicao, 1) * vale / 10) * 10;
-      r.reputacao = vale ? reputacaoDe(r.posicao, pilotos.length, nivelDe(perfil.reputacao)) : 0;
-      perfil.reputacao += r.reputacao;
+      r.reputacao = vale ? reputacaoDe(r.posicao, pilotos.length, nivelDe(perfil2.reputacao)) : 0;
+      perfil2.reputacao += r.reputacao;
       if (vale) {
-        perfil.estatisticas.eventos = (perfil.estatisticas.eventos | 0) + 1;
-        if (r.posicao === 1) perfil.estatisticas.vitorias = (perfil.estatisticas.vitorias | 0) + 1;
+        perfil2.estatisticas.eventos = (perfil2.estatisticas.eventos | 0) + 1;
+        if (r.posicao === 1) perfil2.estatisticas.vitorias = (perfil2.estatisticas.vitorias | 0) + 1;
         ganhar(r.premio, "evento");
         aoTerminar(r.posicao);
       }
@@ -50748,7 +52451,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       estado.checkpoint = marca;
       if (o.tipo === "poeira") instruir();
       if (o.tipo === "drift") {
-        const d = perfil.estatisticas.drift | 0;
+        const d = perfil2.estatisticas.drift | 0;
         if (d > driftVisto) {
           melhorDrift = Math.max(melhorDrift, d - driftVisto);
           driftVisto = d;
@@ -50807,21 +52510,21 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         melhorDrift = Math.max(melhorDrift, Math.round(derrapagem().pontos));
         posicao = pontos >= metaDrift ? 1 : pontos >= metaDrift * 0.6 ? 2 : pontos >= metaDrift * 0.3 ? 3 : 5;
       }
-      const passeio = o.tipo === "passeio", premio = chegou ? premioDe(o.recompensa * (o.tipo === "olho" && tarde ? 0.5 : 1), posicao, mult) : 0, rep = chegou ? reputacaoDe(passeio ? 8 : posicao, quadro2.length, nivelDe(perfil.reputacao)) : 0;
+      const passeio = o.tipo === "passeio", premio = chegou ? premioDe(o.recompensa * (o.tipo === "olho" && tarde ? 0.5 : 1), posicao, mult) : 0, rep = chegou ? reputacaoDe(passeio ? 8 : posicao, quadro2.length, nivelDe(perfil2.reputacao)) : 0;
       estado.modo = "resultado";
       estado.instrucao = null;
       estado.posicao = posicao;
       estado.resultado = { posicao, tempo, premio, multiplicador: mult, quadro: quadro2, chegou, semPremio: !chegou, punicao: estado.punicao, leituras: estado.leituras, passeio, reputacao: rep, nome: o.nome };
       if (o.tipo === "drift") {
-        const antes = perfil.estatisticas.recordeSerpente | 0, pontos = estado.pontos | 0;
-        perfil.estatisticas.recordeSerpente = Math.max(antes, pontos);
-        o.recorde = perfil.estatisticas.recordeSerpente;
+        const antes = perfil2.estatisticas.recordeSerpente | 0, pontos = estado.pontos | 0;
+        perfil2.estatisticas.recordeSerpente = Math.max(antes, pontos);
+        o.recorde = perfil2.estatisticas.recordeSerpente;
         Object.assign(estado.resultado, { pontos, meta: metaDrift, melhorDrift, recorde: o.recorde, novoRecorde: pontos > antes });
       }
       tempestade.conduzir(null);
-      perfil.reputacao += rep;
-      if (chegou) perfil.estatisticas.eventos = (perfil.estatisticas.eventos | 0) + 1;
-      if (chegou && !passeio && posicao === 1) perfil.estatisticas.vitorias = (perfil.estatisticas.vitorias | 0) + 1;
+      perfil2.reputacao += rep;
+      if (chegou) perfil2.estatisticas.eventos = (perfil2.estatisticas.eventos | 0) + 1;
+      if (chegou && !passeio && posicao === 1) perfil2.estatisticas.vitorias = (perfil2.estatisticas.vitorias | 0) + 1;
       ganhar(premio, "evento");
       ctx2.eventos.emitir("evento-terminado", { tipo: o.tipo, id: o.id, ...estado.resultado });
       if (chegou) aoTerminar(passeio ? 2 : posicao);
@@ -50976,23 +52679,23 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       }
     };
   }
-  function criarDirecao(ctx2, { perfil, tempestade, ganhar, dizer, texto, aoDerrapar }) {
+  function criarDirecao(ctx2, { perfil: perfil2, tempestade, ganhar, dizer, texto, aoDerrapar }) {
     const drift = { ativo: false, angulo: 0, pontos: 0, total: 0 }, via = {};
     let duracao = 0, reto = 0, tique = 0, borda = 0, limpo = 0, limpoSeq = 0, desdeBatida = 9, rapido = 0, voo = 0, vx = 0, vz = 0, naVia = true;
-    const seq = criarSequencia({ nivel: () => nivelDe(perfil.reputacao), tempestade: () => tempestade.multiplicador, pagar: (v) => ganhar(v, "sequencia"), aoFechar(q) {
-      if (q.fase === "paga" && q.total > (perfil.estatisticas.melhorSequencia | 0)) perfil.estatisticas.melhorSequencia = q.total;
+    const seq = criarSequencia({ nivel: () => nivelDe(perfil2.reputacao), tempestade: () => tempestade.multiplicador, pagar: (v) => ganhar(v, "sequencia"), aoFechar(q) {
+      if (q.fase === "paga" && q.total > (perfil2.estatisticas.melhorSequencia | 0)) perfil2.estatisticas.melhorSequencia = q.total;
       if (q.fase === "paga" && q.total >= 2e3) ctx2.servicos?.audio?.tocar?.("sequencia-paga", { volume: 0.5 });
       ctx2.eventos.emitir("sequencia", { fase: q.fase, pontos: q.total, mult: q.mult, valor: q.valor });
     } });
     function doDia() {
       const d = /* @__PURE__ */ new Date(), data = d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
-      if (perfil.contratos?.data === data) return perfil.contratos.itens;
+      if (perfil2.contratos?.data === data) return perfil2.contratos.itens;
       const s = sorteador(data), tipos = Object.keys(CONTRATOS).map((t) => [s(), t]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(([, t]) => t);
-      perfil.contratos = { data, itens: tipos.map((tipo) => {
+      perfil2.contratos = { data, itens: tipos.map((tipo) => {
         const k = s() < 0.5 ? 0 : 1;
         return { id: data + tipo, tipo, meta: CONTRATOS[tipo].metas[k], premio: CONTRATOS[tipo].premio * (1 + k), progresso: 0, feito: false };
       }) };
-      return perfil.contratos.itens;
+      return perfil2.contratos.itens;
     }
     function contar(tipo, valor2) {
       for (const c of doDia()) if (c.tipo === tipo && !c.feito) {
@@ -51016,8 +52719,8 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       aoDerrapar?.(p, conta);
       if (conta) {
         drift.total += p;
-        perfil.estatisticas.drift = (perfil.estatisticas.drift | 0) + p;
-        perfil.estatisticas.melhorDrift = Math.max(perfil.estatisticas.melhorDrift | 0, p);
+        perfil2.estatisticas.drift = (perfil2.estatisticas.drift | 0) + p;
+        perfil2.estatisticas.melhorDrift = Math.max(perfil2.estatisticas.melhorDrift | 0, p);
         contar("drift", p);
         habilidade("drift", p, p);
         if (p > 1500) dizer("bene", "drift-grande");
@@ -51054,7 +52757,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       } else if (voo) {
         const m = Math.hypot(x - vx, z - vz);
         if (voo > 0.45 && m > 9 && !e.capotado) {
-          perfil.estatisticas.salto = Math.max(perfil.estatisticas.salto | 0, Math.round(m));
+          perfil2.estatisticas.salto = Math.max(perfil2.estatisticas.salto | 0, Math.round(m));
           habilidade("salto", SEQUENCIA.salto + m * SEQUENCIA.porMetro, Math.round(m));
           if (m > 25) dizer("bene", "salto-grande");
         }
@@ -51067,8 +52770,8 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       }
       seq.passo(dt, drift.pontos > 60 ? drift.pontos : 0);
       if (kmh < 5) return;
-      perfil.estatisticas.km = (perfil.estatisticas.km || 0) + km;
-      perfil.estatisticas.maxima = Math.max(perfil.estatisticas.maxima | 0, Math.round(kmh));
+      perfil2.estatisticas.km = (perfil2.estatisticas.km || 0) + km;
+      perfil2.estatisticas.maxima = Math.max(perfil2.estatisticas.maxima | 0, Math.round(kmh));
       if (ctx2.clima.chuva > 0.2) contar("chuva", km);
       if (e.rodas[2].tipoPiso === PISO.TERRA) contar("terra", km);
       contar("limpo", km);
@@ -51109,7 +52812,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         if (!antes || antes === lado) continue;
         const vao = Math.abs(dx * eu.fz - dz * eu.fx) - (c.meiaL || 0.9) - (eu.meiaL || 0.9), rx = eu.vx - (c.vx || 0), rz = eu.vz - (c.vz || 0);
         if (vao < 1.1 && rx * rx + rz * rz > 81 && desdeBatida > 1) {
-          perfil.estatisticas.finos = (perfil.estatisticas.finos | 0) + 1;
+          perfil2.estatisticas.finos = (perfil2.estatisticas.finos | 0) + 1;
           habilidade("fino", SEQUENCIA.fino, 1);
           dizer("bene", "raspao");
         }
@@ -52161,7 +53864,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
   var carroNovo = (id) => ({ cor: porId[id].cor, acabamento: acabamentoDe(id), fabrica: 2, rodas: 0, composto: porId[id].composto, melhorias: semMelhorias() });
   var CODIGOS = { "5KK": { valor: 5e6, vezes: 4 } };
   function criar9(ctx2) {
-    const perfil = { dinheiro: 500, reputacao: 0, carroAtual: INICIAL, carros: { [INICIAL]: carroNovo(INICIAL) }, contratos: null, feitos: [], estatisticas: {}, desafios: {}, recordes: {}, aulas: {} };
+    const perfil2 = { dinheiro: 500, reputacao: 0, carroAtual: INICIAL, carros: { [INICIAL]: carroNovo(INICIAL) }, contratos: null, feitos: [], estatisticas: {}, desafios: {}, recordes: {}, aulas: {} };
     const S = () => ctx2.servicos, cancelar = [];
     let proximaGravacao = 20, suja = false, automatico = false, farol = false, falaAte = 0, ultimaHora = -1, rotaLivre = null, rotaNome = "", largada = null, seguinte = 0, ultimaProva = "", silencio = 4, tempoLivre = 0, povoado = false, descartado = false;
     function texto(chave, padrao, dados) {
@@ -52189,10 +53892,10 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     }
     function ganhar(valor2, motivo) {
       if (!valor2) return;
-      perfil.dinheiro += valor2;
+      perfil2.dinheiro += valor2;
       suja = true;
-      ctx2.eventos.emitir("dinheiro-mudou", { valor: valor2, total: perfil.dinheiro, motivo });
-      if (valor2 > 0 && perfil.dinheiro >= 9e3 && Object.keys(perfil.carros).length === 1) dizer("cida", "primeiros-comprar");
+      ctx2.eventos.emitir("dinheiro-mudou", { valor: valor2, total: perfil2.dinheiro, motivo });
+      if (valor2 > 0 && perfil2.dinheiro >= 9e3 && Object.keys(perfil2.carros).length === 1) dizer("cida", "primeiros-comprar");
     }
     const lugar = () => {
       const e = S().fisica.estado(ctx2.jogador.idVeiculo);
@@ -52208,7 +53911,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       if (descartado) return;
       suja = false;
       proximaGravacao = 20;
-      S().nucleo.gravar?.("perfil", { perfil, lugar: eventos.emEvento() ? largada : lugar(), hora: ctx2.relogio.hora, dia: ctx2.relogio.dia, tempestade: tempestade.salvar() });
+      S().nucleo.gravar?.("perfil", { perfil: perfil2, lugar: eventos.emEvento() ? largada : lugar(), hora: ctx2.relogio.hora, dia: ctx2.relogio.dia, tempestade: tempestade.salvar() });
     }
     function aplicarPerfil(d) {
       const p = d?.perfil;
@@ -52220,21 +53923,21 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         }
       }
       if (!p || !porId[p.carroAtual] || !p.carros?.[p.carroAtual]) return false;
-      Object.assign(perfil, p);
-      for (const id of Object.keys(perfil.carros)) {
+      Object.assign(perfil2, p);
+      for (const id of Object.keys(perfil2.carros)) {
         if (!porId[id]) {
-          delete perfil.carros[id];
+          delete perfil2.carros[id];
           continue;
         }
-        const c = perfil.carros[id], n = carroNovo(id);
+        const c = perfil2.carros[id], n = carroNovo(id);
         if (!c.fabrica && c.acabamento === "solido" && (!c.cor || c.cor === n.cor || c.cor === ANTIGA[id])) {
           c.cor = n.cor;
           c.acabamento = n.acabamento;
         }
-        perfil.carros[id] = { ...n, ...c, cor: c.cor ?? n.cor, melhorias: { ...n.melhorias, ...c.melhorias } };
+        perfil2.carros[id] = { ...n, ...c, cor: c.cor ?? n.cor, melhorias: { ...n.melhorias, ...c.melhorias } };
       }
-      for (const k of ["estatisticas", "desafios", "recordes", "aulas"]) if (!perfil[k] || typeof perfil[k] !== "object") perfil[k] = {};
-      perfil.dinheiro = Math.max(0, Number(perfil.dinheiro) || 0);
+      for (const k of ["estatisticas", "desafios", "recordes", "aulas"]) if (!perfil2[k] || typeof perfil2[k] !== "object") perfil2[k] = {};
+      perfil2.dinheiro = Math.max(0, Number(perfil2.dinheiro) || 0);
       if (Number.isFinite(d.hora)) {
         ctx2.relogio.hora = d.hora;
         ctx2.relogio.dia = d.dia || 1;
@@ -52248,13 +53951,13 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       if (entrou) dizer("iara", "entrou-" + f2, f2 === "olho");
       else if (f2 === "calmaria") dizer("iara", "saiu-tempestade");
     });
-    const eventos = criarEventos(ctx2, { derrapagem: () => direcao.drift, tempestade, perfil, dizer, texto, ganhar, aoTerminar(pos) {
+    const eventos = criarEventos(ctx2, { derrapagem: () => direcao.drift, tempestade, perfil: perfil2, dizer, texto, ganhar, aoTerminar(pos) {
       direcao.contar("corridas", 1);
       if (pos === 1) direcao.contar("vitorias", 1);
       gravar2();
     } });
     const transito = criarTransito(ctx2, { emEvento: () => eventos.emEvento() });
-    const direcao = criarDirecao(ctx2, { perfil, tempestade, ganhar, dizer, texto, aoDerrapar: (p, valeu) => desafios.derrapou(p, valeu) });
+    const direcao = criarDirecao(ctx2, { perfil: perfil2, tempestade, ganhar, dizer, texto, aoDerrapar: (p, valeu) => desafios.derrapou(p, valeu) });
     let operario = null, devendo = 0, visual = null;
     function pedirCelula(i, j) {
       if (typeof Worker === "undefined" || descartado) return;
@@ -52279,22 +53982,22 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       const t = ctx2.textos?.desafios ?? {};
       return d.tipo === "radar" ? t.radares?.[d.bioma] ?? "Radar" : t.serpente?.[d.nome] ?? t.zonas?.[d.nome % (t.zonas.length || 1)] ?? "Zona de drift";
     };
-    const desafios = criarDesafios(ctx2, { perfil, ganhar, drift: direcao.drift, pedir: pedirCelula, nomear: nomearDesafio });
+    const desafios = criarDesafios(ctx2, { perfil: perfil2, ganhar, drift: direcao.drift, pedir: pedirCelula, nomear: nomearDesafio });
     const chaveDaProva = (o) => `${o.id}:${o.tipo}:${Math.round((o.comprimento || 0) / 100)}`;
     function anotar(r) {
       const o = eventos.estado.evento;
       if (r.abandonou || !o || o.online || !r.chegou) return;
       ultimaProva = o.id;
       seguinte = 1.5;
-      const k = chaveDaProva(o), a = perfil.recordes[k], novo = !a || r.tempo < a.tempo;
+      const k = chaveDaProva(o), a = perfil2.recordes[k], novo = !a || r.tempo < a.tempo;
       if (novo && o.tipo !== "drift") {
-        delete perfil.recordes[k];
-        perfil.recordes[k] = { nome: o.nome, tipo: o.tipo, tempo: Math.round(r.tempo * 100) / 100, posicao: Math.min(r.posicao, a?.posicao ?? 99), carro: ctx2.jogador.idModelo };
-        const ks = Object.keys(perfil.recordes);
-        if (ks.length > 80) delete perfil.recordes[ks[0]];
+        delete perfil2.recordes[k];
+        perfil2.recordes[k] = { nome: o.nome, tipo: o.tipo, tempo: Math.round(r.tempo * 100) / 100, posicao: Math.min(r.posicao, a?.posicao ?? 99), carro: ctx2.jogador.idModelo };
+        const ks = Object.keys(perfil2.recordes);
+        if (ks.length > 80) delete perfil2.recordes[ks[0]];
       } else if (a && r.posicao < a.posicao) a.posicao = r.posicao;
       if (eventos.estado.resultado) {
-        eventos.estado.resultado.melhorTempo = perfil.recordes[k]?.tempo ?? 0;
+        eventos.estado.resultado.melhorTempo = perfil2.recordes[k]?.tempo ?? 0;
         eventos.estado.resultado.tempoAntes = a?.tempo ?? 0;
         eventos.estado.resultado.tempoRecorde = novo && !!a;
       }
@@ -52305,11 +54008,11 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       const l = lugar();
       if (!l) return;
       const provas = eventos.perto(12).filter((o) => o.id !== ultimaProva && o.distancia > 250 && o.distancia < 7e3), rua = desafios.pertoDe(l.x, l.z, 40, 5e3).filter((d) => d.distancia > 200 && desafios.estrelas(d) < 3);
-      const vez2 = (perfil.estatisticas.eventos | 0) % 3 === 0, alvo = vez2 && rua[0] || provas[0] || rua[0];
+      const vez2 = (perfil2.estatisticas.eventos | 0) % 3 === 0, alvo = vez2 && rua[0] || provas[0] || rua[0];
       if (alvo) servico.definirRota(alvo.x, alvo.z, alvo.titulo ?? alvo.nome);
     }
     function montar(id, onde) {
-      const { fisica: fisica2, carros: carros2 } = S(), j = ctx2.jogador, c = perfil.carros[id] ?? carroNovo(id);
+      const { fisica: fisica2, carros: carros2 } = S(), j = ctx2.jogador, c = perfil2.carros[id] ?? carroNovo(id);
       if (j.idVeiculo) fisica2.removerVeiculo(j.idVeiculo);
       j.visual?.descartar?.();
       j.idModelo = id;
@@ -52336,7 +54039,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         if (ok) trocar();
         else if (querido === id) {
           querido = null;
-          if (perfil.carroAtual === id && perfil.carros[ctx2.jogador.idModelo]) perfil.carroAtual = ctx2.jogador.idModelo;
+          if (perfil2.carroAtual === id && perfil2.carros[ctx2.jogador.idModelo]) perfil2.carroAtual = ctx2.jogador.idModelo;
         }
       });
       else trocar();
@@ -52345,10 +54048,10 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     const nao = (chave, padrao) => ({ ok: false, motivo: texto("jogo.motivo." + chave, padrao) }), sim = { ok: true, motivo: "" };
     const saida = { ...eventos.estado, drift: direcao.drift, faixa: "calmaria", multiplicador: 1, tempestade: tempestade.t, fala: null, sequencia: direcao.sequencia, desafio: desafios.placar };
     const servico = {
-      perfil,
+      perfil: perfil2,
       usarCarroTeste,
       texto,
-      nivel: () => nivelDe(perfil.reputacao),
+      nivel: () => nivelDe(perfil2.reputacao),
       estado() {
         Object.assign(saida, eventos.estado);
         saida.faixa = tempestade.faixa;
@@ -52366,10 +54069,10 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       repetirEvento: () => largou(eventos.repetir()),
       fecharResultado: () => eventos.fechar(),
       usarCarro(id) {
-        if (!perfil.carros[id]) return nao("naoTem", "Esse carro não é seu");
+        if (!perfil2.carros[id]) return nao("naoTem", "Esse carro não é seu");
         if (eventos.emEvento()) return nao("emEvento", "Termine o evento antes");
-        if (perfil.carroAtual !== id || ctx2.jogador.idModelo !== id) {
-          perfil.carroAtual = id;
+        if (perfil2.carroAtual !== id || ctx2.jogador.idModelo !== id) {
+          perfil2.carroAtual = id;
           usarCarroTeste(id);
           gravar2();
         }
@@ -52378,25 +54081,25 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       comprarCarro(id) {
         const f2 = porId[id];
         if (!f2) return nao("naoTem", "Carro desconhecido");
-        if (perfil.carros[id]) return nao("jaTem", "Você já tem esse carro");
+        if (perfil2.carros[id]) return nao("jaTem", "Você já tem esse carro");
         if (eventos.emEvento()) return nao("emEvento", "Termine o evento antes");
-        if (perfil.dinheiro < f2.preco) {
+        if (perfil2.dinheiro < f2.preco) {
           dizer("cida", "sem-dinheiro", true);
           return nao("semDinheiro", "Falta dinheiro");
         }
-        perfil.carros[id] = carroNovo(id);
+        perfil2.carros[id] = carroNovo(id);
         ganhar(-f2.preco, "compra");
         servico.usarCarro(id);
         dizer("cida", "comprou-carro", true);
         return sim;
       },
-      precoMelhoria: (id, tipo) => precoMelhoria(id, tipo, perfil.carros[id]?.melhorias[tipo] | 0),
+      precoMelhoria: (id, tipo) => precoMelhoria(id, tipo, perfil2.carros[id]?.melhorias[tipo] | 0),
       comprarMelhoria(id, tipo) {
-        const c = perfil.carros[id];
+        const c = perfil2.carros[id];
         if (!c || !MELHORIAS.includes(tipo) || tipo === "turbo" && porId[id].motor === "eletrico") return nao("naoTem", "Esse carro não é seu");
         if (c.melhorias[tipo] >= NIVEL_MAXIMO) return nao("maximo", "Já está no máximo");
         const preco = servico.precoMelhoria(id, tipo);
-        if (perfil.dinheiro < preco) {
+        if (perfil2.dinheiro < preco) {
           dizer("cida", "sem-dinheiro", true);
           return nao("semDinheiro", "Falta dinheiro");
         }
@@ -52408,7 +54111,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         return sim;
       },
       personalizar(id, parcial) {
-        const c = perfil.carros[id];
+        const c = perfil2.carros[id];
         if (!c) return nao("naoTem", "Esse carro não é seu");
         const rodas = c.rodas;
         for (const k of ["cor", "acabamento", "rodas", "composto"]) if (parcial[k] !== void 0) c[k] = parcial[k];
@@ -52427,9 +54130,9 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         const nome = String(escrito ?? "").replace(/\s+/g, "").toUpperCase(), c = Object.hasOwn(CODIGOS, nome) ? CODIGOS[nome] : null;
         if (!nome) return nao("codigoVazio", "Escreva um código primeiro");
         if (!c) return nao("codigoErrado", "Esse código não existe");
-        const usos = perfil.codigos?.[nome] | 0;
+        const usos = perfil2.codigos?.[nome] | 0;
         if (usos >= c.vezes) return { ok: false, motivo: nao("codigoGasto", "Você já usou esse código {n} vezes").motivo.replace("{n}", c.vezes) };
-        perfil.codigos = { ...perfil.codigos, [nome]: usos + 1 };
+        perfil2.codigos = { ...perfil2.codigos, [nome]: usos + 1 };
         ganhar(c.valor, "codigo");
         gravar2();
         return { ok: true, motivo: "", valor: c.valor, restam: c.vezes - usos - 1 };
@@ -52438,12 +54141,12 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       desafios,
       /** Quanto falta para o próximo nível. */
       progressoNivel() {
-        const n = nivelDe(perfil.reputacao), de = 40 * n * n, ate = 40 * (n + 1) ** 2;
-        return { nivel: n, tem: Math.max(0, perfil.reputacao - de), precisa: ate - de, falta: Math.max(0, ate - perfil.reputacao) };
+        const n = nivelDe(perfil2.reputacao), de = 40 * n * n, ate = 40 * (n + 1) ** 2;
+        return { nivel: n, tem: Math.max(0, perfil2.reputacao - de), precisa: ate - de, falta: Math.max(0, ate - perfil2.reputacao) };
       },
       aprendeu(aula) {
-        if (perfil.aulas[aula]) return;
-        perfil.aulas[aula] = 1;
+        if (perfil2.aulas[aula]) return;
+        perfil2.aulas[aula] = 1;
         suja = true;
       },
       get rotaNome() {
@@ -52521,7 +54224,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         }
         const tem = aplicarPerfil(salvo), inicio = S().mundo.pontoInicial(), onde = tem && salvo.lugar && Number.isFinite(salvo.lugar.x + salvo.lugar.z + salvo.lugar.rumo) ? naPista(salvo.lugar) ?? inicio : inicio;
         if (Math.abs(onde.x - ctx2.origem.x) > 1500 || Math.abs(onde.z - ctx2.origem.z) > 1500) ctx2.moverOrigem(Math.round((onde.x - ctx2.origem.x) / 256) * 256, Math.round((onde.z - ctx2.origem.z) / 256) * 256);
-        montar(perfil.carroAtual, onde);
+        montar(perfil2.carroAtual, onde);
         if (!tem || !tempestade.restaurar(salvo.tempestade)) tempestade.colocar(onde.x, onde.z, onde.rumo + 0.3, 3500);
         direcao.contratos();
         transito.iniciar();
@@ -52552,7 +54255,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
           const d = S().nucleo.carregar?.("perfil");
           if (aplicarPerfil(d)) {
             eventos.abandonar();
-            montar(perfil.carroAtual, d.lugar ?? S().mundo.pontoInicial());
+            montar(perfil2.carroAtual, d.lugar ?? S().mundo.pontoInicial());
           }
         });
         em2("gravacao-apagada", () => {
@@ -52603,7 +54306,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         ultimaHora = r.hora;
         if (!eventos.emEvento()) {
           tempoLivre += dt;
-          const novo = Object.keys(perfil.carros).length === 1 && !perfil.estatisticas.eventos;
+          const novo = Object.keys(perfil2.carros).length === 1 && !perfil2.estatisticas.eventos;
           if (novo && tempoLivre > 5) dizer("cida", "primeiros-dirigir");
           if (novo && tempoLivre > 60) dizer("iara", "primeiros-tempestade");
           if (novo && tempoLivre > 110) dizer("nonato", "primeiros-corrida");
@@ -52632,7 +54335,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
   // src/online/protocolo.js
   var TIPO2 = Object.freeze({ ESTADO: 1, PING: 2, PONG: 3 });
   var TAMANHO = 58;
-  var VERSAO2 = "f1ebfee441";
+  var VERSAO2 = "f142f56511";
   var lim = (v, a, b) => v < a ? a : v > b ? b : v;
   var i16 = (v) => lim(Math.round(v) || 0, -32767, 32767);
   var i8 = (v) => lim(Math.round(v) || 0, -127, 127);
@@ -58226,9 +59929,9 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       p.recado.textContent = "";
       espera = 0.12;
       g.orbita.quer.distancia = 2.1 * f2().comprimento;
-      pintar();
+      pintar2();
     }
-    function pintar() {
+    function pintar2() {
       const c = f2(), d = meu(visto), falta = c.preco - jogo2.perfil.dinheiro, composto2 = d?.composto || c.composto, mel = d?.melhorias || {}, eu = porId[jogo2.perfil.carroAtual], meuAtual = meu(eu.id) || {};
       const v = atributos(c, composto2, mel), o = peca2 ? atributos(c, composto2, { ...mel, [peca2]: Math.min(3, (mel[peca2] ?? 0) + 1) }) : visto !== eu.id ? atributos(eu, meuAtual.composto || eu.composto, meuAtual.melhorias) : null;
       g.barra.pintar();
@@ -58281,7 +59984,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       if ("rodas" in parcial && visual) porModelo();
       else v?.definirCor?.(d.cor || f2().cor, d.acabamento || "solido");
       g.som("menu-confirmar");
-      pintar();
+      pintar2();
     }
     function ligar(d) {
       for (const b of p.ficha.querySelectorAll("[data-k]")) {
@@ -58297,7 +60000,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
           b._aoFocar = () => {
             if (peca2 !== k) {
               peca2 = k;
-              pintar();
+              pintar2();
             }
           };
           b.onclick = () => {
@@ -58306,7 +60009,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
             motivo = !r.ok;
             p.recado.textContent = r.ok ? "" : r.motivo || t("garagem.recusa");
             g.som(r.ok ? "compra" : "recusa");
-            pintar();
+            pintar2();
           };
         }
       }
@@ -58314,7 +60017,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     p.acao._aoFocar = () => {
       if (peca2) {
         peca2 = null;
-        pintar();
+        pintar2();
       }
     };
     p.acao.onclick = () => {
@@ -58335,7 +60038,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         g.barra.por(tela);
         g.avisar(t("loja.chave"));
       }
-      pintar();
+      pintar2();
       if (r.ok) {
         porModelo();
         g.foco.por(p.acao);
@@ -58480,7 +60183,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       p.longe.textContent = t("eventos.tamanho", { tipo: t("eventos.tipo." + e.tipo), km: distancia(ctx2, t, comprimento(e.rota)) });
       p.premio.textContent = reais(e.recompensa) + (e.multiplicador > 1 ? " " + multiplicador(e.multiplicador) : "");
     }
-    function pintar() {
+    function pintar2() {
       const f2 = p.fundo, W = f2.width = innerWidth, H = f2.height = innerHeight, c = f2.getContext("2d"), r = atual2?.rota ?? [];
       c.fillStyle = "#17303a";
       c.fillRect(0, 0, W, H);
@@ -58580,7 +60283,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         const m = vista.mudou;
         if (sujo || m || p.fundo.width !== innerWidth || p.fundo.height !== innerHeight) {
           sujo = false;
-          pintar();
+          pintar2();
         }
       }
     };
@@ -59902,7 +61605,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         c.remove();
       }
       recado = [foi ? t("online.copiado") : t("online.naoCopiou", { link }), "certo"];
-      pintar();
+      pintar2();
     };
     for (const [c, fim] of [[p.nome, () => g.foco.por(on.convite || p.codigo.value ? p.entrar : p.criar)], [p.site, () => g.foco.por(p.criar)], [p.codigo, () => p.entrar.click()]]) c.onkeydown = (e) => {
       if (e.code === "Enter" || e.code === "NumpadEnter") {
@@ -59931,7 +61634,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       };
       p.letras.append(b);
     }
-    function pintar() {
+    function pintar2() {
       const s = on.sala, dentro3 = on.ativo;
       p.fora.hidden = dentro3;
       p.dentro.hidden = !dentro3;
@@ -59988,7 +61691,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         if (!on.peloSite()) p.site.value = on.site();
         if (on.convite) p.codigo.value = on.convite;
         estava = on.ativo;
-        pintar();
+        pintar2();
         const dedo = matchMedia("(pointer: coarse)").matches, i = on.ativo ? p.pronto.disabled ? p.convite : p.pronto : on.convite ? p.entrar : !on.site() && !dedo ? p.site : p.criar;
         for (const e of el.querySelectorAll("[data-inicial]")) delete e.dataset.inicial;
         i.dataset.inicial = "";
@@ -60003,7 +61706,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
             g.foco.entrar(el);
           }
         }
-        pintar();
+        pintar2();
       }
     };
   }
@@ -60073,7 +61776,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
       }));
       p.semRecorde.textContent = corridas.length || e.recordeSerpente ? "" : t("carreira.semRecorde");
     }
-    function pintar() {
+    function pintar2() {
       const f2 = p.fundo, W = f2.width = innerWidth, H = f2.height = innerHeight, c = f2.getContext("2d");
       c.fillStyle = "#17303a";
       c.fillRect(0, 0, W, H);
@@ -60142,7 +61845,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         const m = vista.mudou;
         if (sujo || m || p.fundo.width !== innerWidth || p.fundo.height !== innerHeight) {
           sujo = false;
-          pintar();
+          pintar2();
         }
       }
     };
