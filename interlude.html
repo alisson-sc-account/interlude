@@ -53875,12 +53875,17 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     }
     const ditas = [], ultimaVez = /* @__PURE__ */ new Map(), fala = { quem: "", texto: "" };
     let falaAtual = null;
+    const jaDisse = /* @__PURE__ */ new Set();
+    let vezFala = 0;
+    function umaVez(quem, situacao) {
+      if (!jaDisse.has(situacao) && dizer(quem, situacao)) jaDisse.add(situacao);
+    }
     function dizer(quem, situacao, urgente = false) {
       const agora = ctx2.relogio.agora, lista = [].concat(ctx2.textos?.falas?.[quem]?.[situacao] ?? []), chave = quem + situacao;
       if (!lista.length || !urgente && (agora < silencio || agora - (ultimaVez.get(chave) ?? -99) < 45)) return false;
       const novas = lista.filter((t) => !ditas.includes(t)), escolha = (novas.length ? novas : lista)[Math.floor(Math.random() * (novas.length || lista.length))];
       ditas.push(escolha);
-      if (ditas.length > 10) ditas.shift();
+      if (ditas.length > 45) ditas.shift();
       ultimaVez.set(chave, agora);
       fala.quem = quem;
       fala.texto = escolha;
@@ -54307,10 +54312,14 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
         if (!eventos.emEvento()) {
           tempoLivre += dt;
           const novo = Object.keys(perfil2.carros).length === 1 && !perfil2.estatisticas.eventos;
-          if (novo && tempoLivre > 5) dizer("cida", "primeiros-dirigir");
-          if (novo && tempoLivre > 60) dizer("iara", "primeiros-tempestade");
-          if (novo && tempoLivre > 110) dizer("nonato", "primeiros-corrida");
-          if (tempoLivre > 170 && agora > silencio + 70) dizer("bene", r.hora > 19 || r.hora < 5 ? "noite" : "livre");
+          if (novo && tempoLivre > 5) umaVez("cida", "primeiros-dirigir");
+          if (novo && tempoLivre > 60) umaVez("iara", "primeiros-tempestade");
+          if (novo && tempoLivre > 110) umaVez("nonato", "primeiros-corrida");
+          if (tempoLivre > 45 && agora > silencio + 50) {
+            vezFala = (vezFala + 1) % 3;
+            if (vezFala === 1) dizer("cida", "livre");
+            else dizer("bene", vezFala === 0 ? r.hora > 18.5 || r.hora < 5 ? "noite" : r.hora < 12 ? "manha" : "tarde" : "livre");
+          }
         }
         if ((proximaGravacao -= dt) <= 0 || suja && proximaGravacao < 17) gravar2();
       },
@@ -54335,7 +54344,7 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
   // src/online/protocolo.js
   var TIPO2 = Object.freeze({ ESTADO: 1, PING: 2, PONG: 3 });
   var TAMANHO = 58;
-  var VERSAO2 = "f142f56511";
+  var VERSAO2 = "bba22b4a01";
   var lim = (v, a, b) => v < a ? a : v > b ? b : v;
   var i16 = (v) => lim(Math.round(v) || 0, -32767, 32767);
   var i8 = (v) => lim(Math.round(v) || 0, -127, 127);
@@ -62446,15 +62455,15 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     cida: {
       "primeiros-dirigir": ["Tá ligado. Vai até o ponto marcado."],
       "primeiros-comprar": ["Já dá para outro carro. Abre a garagem."],
-      "comprou-carro": ["Chave na mão. O tanque tá na reserva.", "O dono anterior chorou. Não perguntei por quê.", "Duas chaves. Uma não funciona."],
-      "comprou-melhoria": ["Quem mexeu aí antes de mim devia pedir desculpa.", "Apertei tudo. Se soltar, foi você.", "Sobrou um parafuso. Era de outro carro."],
-      "bateu-forte": ["Isso foi caro.", "Ouvi daqui.", "Para-choque não é freio."],
-      capotou: ["Roda é para baixo.", "Desvira e vê se pinga."],
-      "sem-dinheiro": ["Fiado eu fiz uma vez.", "Com isso aí eu te vendo o tapete."],
-      reposicionou: ["Pronto. Estrada.", "Tirei mato do radiador."],
-      "terra-pneu-errado": ["Terra pede cravo. Você trouxe sabonete."],
-      "chuva-pneu-errado": ["Esse pneu não tem por onde a água sair."],
-      livre: ["Meu neto quer ser piloto. Escondi as chaves.", "O Bené reclamou de chiado no rádio. Era ele falando."]
+      "comprou-carro": ["Esse eu conheço. Ele não gosta de segunda-feira.", "Documento em dia. O carro, quase.", "Lavei por fora. Por dentro é com você.", "Anda bem. Parar já é conversa sua com ele.", "Chave na mão. O tanque tá na reserva.", "O dono anterior chorou. Não perguntei por quê.", "Duas chaves. Uma não funciona."],
+      "comprou-melhoria": ["Ficou bom. Não encosta onde tá quente.", "Agora ele anda mais que o seu juízo.", "Troquei a peça e o barulho. O barulho é cortesia.", "Testei na ladeira. O vizinho reclamou, então tá certo.", "Quem mexeu aí antes de mim devia pedir desculpa.", "Apertei tudo. Se soltar, foi você.", "Sobrou um parafuso. Era de outro carro."],
+      "bateu-forte": ["Traz aqui. Devagar, dessa vez.", "Poste não sai da frente.", "Vou separar o martelo grande.", "O carro aguenta. Eu é que cansei.", "Tinha pista dos dois lados.", "Amassado é memória. Você tá ficando nostálgico.", "Isso foi caro.", "Ouvi daqui.", "Para-choque não é freio."],
+      capotou: ["O teto não tem amortecedor.", "Já vi tartaruga com mais jeito.", "O óleo tá no lugar errado. Você também.", "Roda é para baixo.", "Desvira e vê se pinga."],
+      "sem-dinheiro": ["Volta quando a carteira pesar.", "Dinheiro não cai do céu. Olha que aqui cai de tudo.", "Eu aceito caldo de cana. Parte do valor, só.", "Fiado eu fiz uma vez.", "Com isso aí eu te vendo o tapete."],
+      reposicionou: ["Guincho é a cavalo hoje. Chegou.", "De novo na pista. Vê se fica.", "Tinha um passarinho no capô. Soltei.", "Pronto. Estrada.", "Tirei mato do radiador."],
+      "terra-pneu-errado": ["Pneu liso na terra é patins.", "Barro não perdoa pneu de domingo.", "Terra pede cravo. Você trouxe sabonete."],
+      "chuva-pneu-errado": ["Pista molhada, pneu careca. Boa sorte.", "Troca esse pneu antes que a curva troque você.", "Esse pneu não tem por onde a água sair."],
+      livre: ["Escuta o motor. Ele avisa antes de mim.", "Hoje não tem pressa. Aproveita.", "Café tá na garrafa. É de ontem.", "Dirigir de noite é bom. A estrada fala mais baixo.", "Se for pela praia, lava o carro depois. Maresia come tudo.", "Tem gente que faz terapia. Eu desmonto carburador.", "O pastel do Bené é bom. Não conta que eu falei.", "Fizeram umas rampas na beira da estrada. Suspensão eu cobro por lado.", "Marcha certa é a que você não percebe.", "Já dirigi até o farol só para ver se ele tava lá. Tava.", "Barulho novo é problema. Barulho velho é companhia.", "Vidro aberto e rádio baixo. É assim que se anda.", "Meu neto quer ser piloto. Escondi as chaves.", "O Bené reclamou de chiado no rádio. Era ele falando."]
     },
     /* Nonato: fala demais, muda de assunto no meio, perde bem. */
     nonato: {
@@ -62491,20 +62500,32 @@ float ponto4(vec2 p) { p = floor(mod(p, 4.0)); vec2 a = floor(p * 0.5), b = mod(
     },
     /* Bené, Rádio Alísio: recado de bairro e alerta de temporal no mesmo tom. */
     bene: {
-      manha: ["Bom dia, Itaruna. A feira de troca começa às oito e o vento sul também."],
-      tarde: ["O clube informa que o baile está mantido. O telhado do clube, por enquanto, também."],
-      noite: ["Anoiteceu. A farmácia de plantão é a Santa Paciência. O raio de plantão é no Morro da Antena."],
-      "bioma-novo": ["Aviso a quem chega na região: a ponte é estreita e o bolo é de fubá.", "O prefeito dá as boas-vindas a quem vem de fora e pede para não buzinar perto do galinheiro."],
-      "chuva-chegando": ["Tem árvore caída na serra e tem bolo na casa da Neusa. Vá com cuidado nos dois.", "Vem chuva forte. O ensaio do coral está mantido, com sombrinha."],
-      transito: ["Lentidão na Ponte do Juca. É o Juca."],
-      raspao: ["Ouvinte relata carro passando a um dedo do retrovisor. O retrovisor passa bem."],
-      "drift-grande": ["Moradores relatam um carro andando de lado. O vento hoje não estava para tanto."],
-      "salto-grande": ["Avistado um carro acima da cerca. O aeroclube nega qualquer vínculo."],
+      manha: ["Bom dia. O pão saiu às seis e acabou às seis e dez.", "Sol na costa inteira. A Dona Neusa estendeu roupa, então deve chover.", "Amanheceu. O galo do Tonico atrasou de novo e já foi notificado.", "Bom dia, Itaruna. A feira de troca começa às oito e o vento sul também."],
+      tarde: ["Boa tarde. A prefeitura pintou a faixa. Faltou tinta na curva, usem a imaginação.", "Tarde calma em Itaruna. A tartaruga da praça atravessou a rua sem incidentes.", "O caldo de cana está em promoção. A cana não foi consultada.", "O clube informa que o baile está mantido. O telhado do clube, por enquanto, também."],
+      noite: ["Boa noite a quem dirige sem destino. É o melhor que tem.", "A lua saiu. A luz da rua do Porto, não.", "Noite boa para andar devagar. A rádio acompanha.", "Anoiteceu. A farmácia de plantão é a Santa Paciência. O raio de plantão é no Morro da Antena."],
+      "bioma-novo": ["Você está entrando numa região bonita. A redação pede que reparem.", "Mudou a paisagem. O sinal da rádio, com sorte, continua.", "Bem-vindo. Aqui o asfalto é novo e a história é velha.", "Aviso a quem chega na região: a ponte é estreita e o bolo é de fubá.", "O prefeito dá as boas-vindas a quem vem de fora e pede para não buzinar perto do galinheiro."],
+      "chuva-chegando": ["Vem chuva. Recolham as roupas, os gatos e a cadeira do Seu Honório.", "Nuvem escura na serra. O pastel continua sequinho no Lanche do Bené.", "A chuva chega em instantes. O guarda-chuva do estúdio sumiu, aceitamos devolução.", "Tem árvore caída na serra e tem bolo na casa da Neusa. Vá com cuidado nos dois.", "Vem chuva forte. O ensaio do coral está mantido, com sombrinha."],
+      transito: ["Trânsito parado por causa de uma vaca. Ela está calma.", "Fila na serra. À frente, um senhor muito satisfeito a quarenta por hora.", "Movimento na costa. É gente olhando o mar.", "Lentidão na Ponte do Juca. É o Juca."],
+      raspao: ["Um carro passou tão perto que o outro agradeceu o vento.", "Relatam um fino na estrada. A pintura dos dois está bem e abalada.", "Ouvinte pergunta se aquilo foi um carro ou uma ideia.", "Passou raspando. A Dona Cida já ligou o compressor.", "Ouvinte relata carro passando a um dedo do retrovisor. O retrovisor passa bem."],
+      "drift-grande": ["Alguém escreveu o próprio nome no asfalto. A letra é bonita.", "Fumaça na curva. Não é incêndio, é entusiasmo.", "A borracharia agradece ao motorista que anda de lado.", "Informam um carro entrando na curva de costas. Chegou antes.", "Moradores relatam um carro andando de lado. O vento hoje não estava para tanto."],
+      "salto-grande": ["Um carro voou na beira da estrada. O pouso está em discussão.", "As rampas são de madeira. A coragem é por conta de cada um.", "Ouvinte viu um carro por baixo. Diz que está bem cuidado.", "Voo sem atraso saindo da rampa. Bagagem espalhada no porta-malas.", "Avistado um carro acima da cerca. O aeroclube nega qualquer vínculo."],
       "trecho-limpo": ["Faz alguns quilômetros que ninguém bate em nada. A funilaria pede compreensão."],
       "contrato-feito": ["Contrato cumprido. O nome sai no mural, embaixo dos aniversariantes."],
       "poeira-inicio": ["Atenção, galinhas. Vai passar carro."],
       "poeira-fim": ["Fim da Poeira. O resultado está no mural e sobrou pamonha."],
       livre: [
+        "Você está ouvindo a Rádio Alísio. Se estiver no carro, abra o vidro.",
+        "Agora uma música. Depois, outra. A programação é essa.",
+        "O Lanche do Bené está na beira da estrada. É meu primo, o nome é coincidência.",
+        "Achado um chinelo na praia. O outro está sendo procurado.",
+        "O horóscopo de hoje diz que sim.",
+        "Mensagem da Dona Cida para todos os motoristas: óleo. Era só isso.",
+        "Quem dirige sem pressa vê o mar três vezes. Contei hoje de manhã.",
+        "A rádio recebeu uma carta. Era a conta de luz, mas muito bem escrita.",
+        "Recado do Tonico: a chave da kombi estava na kombi.",
+        "Silêncio de alguns segundos agora, para vocês ouvirem o motor.",
+        "O coral ensaia hoje. Vidros fechados na rua da igreja.",
+        "Se está perdido, siga a costa. Se não está, siga também.",
         "Achado um guarda-chuva preto na praça. Achados também outros onze. Descreva bem o seu.",
         "Vende-se barco pouco usado. Motivo: o rio mudou de lugar.",
         "Fugiu um porco no Passo da Neusa. Atende por Prefeito. O prefeito pede que mudem o nome.",
