@@ -82,14 +82,14 @@ export async function iniciarServidor({ porta = 8080, casa = '0.0.0.0', arquivo 
   ws.on('error', () => {});
   const mandar = (j, m) => { if (j.ws?.readyState === 1) j.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
   const paraTodos = (s, m, menos) => { const t = JSON.stringify(m); for (const j of s.jogadores.values()) if (j !== menos) mandar(j, t); };
-  const verJogador = (j) => ({ lugar: j.lugar, nome: j.nome, quem: j.quem, carro: j.carro, cor: j.cor, acabamento: j.acabamento, rodas: j.rodas, pronto: j.pronto, caiu: !j.ws, correndo: j.correndo });
+  const verJogador = (j) => ({ lugar: j.lugar, nome: j.nome, quem: j.quem, carro: j.carro, cor: j.cor, acabamento: j.acabamento, rodas: j.rodas, pecas: j.pecas, pronto: j.pronto, caiu: !j.ws, correndo: j.correndo });
   const contar = (s) => paraTodos(s, { t: 'sala', codigo: s.codigo, dono: s.dono, fase: s.fase, jogadores: [...s.jogadores.values()].map(verJogador) });
 
   function novoCodigo() {
     for (let n = 0; n < 200; n++) { let c = ''; for (let i = 0; i < 5; i++) { const l = i % 2 ? VOGAIS : CONSOANTES; c += l[randomInt(l.length)]; } if (!salas.has(c) && !FEIOS.test(c)) return c; }
     return null;
   }
-  function vestir(j, m) { j.carro = cortar(m.carro, 40) || j.carro || ''; j.cor = /^#[0-9a-f]{6}$/i.test(m.cor) ? m.cor : j.cor ?? ''; j.acabamento = cortar(m.acabamento, 20); j.rodas = numero(m.rodas, 0, 50) | 0; }
+  function vestir(j, m) { j.carro = cortar(m.carro, 40) || j.carro || ''; j.cor = /^#[0-9a-f]{6}$/i.test(m.cor) ? m.cor : j.cor ?? ''; j.acabamento = cortar(m.acabamento, 20); j.rodas = numero(m.rodas, 0, 50) | 0; j.pecas = /^([aftsvn]\d){0,6}$/.test(m.pecas ?? '') ? m.pecas ?? '' : ''; }
   const quemE = (id) => createHash('sha1').update('casa' + cortar(id, 64)).digest('hex').slice(0, 10);
   function sentar(s, ligacao, m) {
     let lugar = 0; while (s.jogadores.has(lugar)) lugar++;
